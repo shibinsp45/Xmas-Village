@@ -1,4 +1,4 @@
-# Christmas Village · A SoulX Christmas
+# Christmas Village · buildwithsoul
 
 [![Christmas Village cover: a snowy village square with a lit Christmas tree](assets/social.jpg)](https://soulxvillage.vercel.app)
 
