@@ -1,5 +1,7 @@
 # Christmas Village · A SoulX Christmas
 
+[![Christmas Village cover: a snowy village square with a lit Christmas tree](assets/social.jpg)](https://xmassoul.vercel.app)
+
 An interactive Christmas village for the browser. Explore the village with Santa, fly the sleigh, decorate a tree and send a Christmas card to a friend.
 
 **Live:** https://xmassoul.vercel.app
