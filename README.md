@@ -1,10 +1,10 @@
 # Christmas Village · A SoulX Christmas
 
-[![Christmas Village cover: a snowy village square with a lit Christmas tree](assets/social.jpg)](https://xmasvillagesoul.vercel.app)
+[![Christmas Village cover: a snowy village square with a lit Christmas tree](assets/social.jpg)](https://soulxvillage.vercel.app)
 
 An interactive Christmas village for the browser. Explore the village with Santa, fly the sleigh, decorate a tree and send a Christmas card to a friend.
 
-**Live:** https://xmasvillagesoul.vercel.app
+**Live:** https://soulxvillage.vercel.app
 
 ## What's inside
 
@@ -49,7 +49,7 @@ Then open http://localhost:8000.
 
 ## Deployment
 
-Deploy the repository root as a static site. The link preview images in `index.html`, `w/index.html` and `t/index.html` point to `xmasvillagesoul.vercel.app`, so update them if you use another domain.
+Deploy the repository root as a static site. The link preview images in `index.html`, `w/index.html` and `t/index.html` point to `soulxvillage.vercel.app`, so update them if you use another domain.
 
 Card sharing uses the Firebase project `xmas-soulx`. The security rules are not part of this repository.
 
