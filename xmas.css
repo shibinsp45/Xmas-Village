@@ -1,0 +1,227 @@
+/* Christmas: wine red and white. Active only under html.xmas (index.html sets it from 25 to 31 December, by the visitor's calendar).
+   :where() adds no weight, so each rule here changes a colour of the same rule in the sheet it is named after, and nothing else. */
+/* style.css */
+:root:where(.xmas){--deep:#3a0209;--glow:#690a14;--ink:#43070f;--cream:#fff;--gold:#fff;--wine:#8a0f1c;--ruby:#c4182a;--glass:linear-gradient(145deg,#5c0a15eb,#360309eb);--backdrop:radial-gradient(ellipse 75% 95% at 50% 0,var(--glow),var(--deep) 85%);--btn:#fff;--btn-hover:#ffe4e1;--btn-ink:#6d0a16}
+:where(.xmas) #modal,:where(.xmas) .ticket{--btn:#8a0f1c;--btn-hover:#a51526;--btn-ink:#fff}
+html:where(.xmas),:where(.xmas) body{background:var(--backdrop) var(--deep)}
+:where(.xmas) #home{filter:drop-shadow(0 2px 4px #10020330)}
+:where(.xmas) .game-ui button,:where(.xmas) .viewbuttons button{box-shadow:0 3px 12px #22020619,inset 0 1px 0 #fff1;border:1px solid #fbf4f456;color:#ffffff}
+:where(.xmas) .viewbuttons button:hover,:where(.xmas) .game-ui button:hover{background:#810816}
+:where(.xmas) .backdrop{background:linear-gradient(90deg,#2e030847 0%,transparent 62%),var(--night,none) 50% 50%/100% 100% no-repeat}
+:where(.xmas) .backdrop:after{background:linear-gradient(0deg,#3f040b80,transparent 18%),radial-gradient(ellipse at 18% 59%,#43040ca1,transparent 40%)}
+:where(.xmas) .team{filter:drop-shadow(0 12px 24px #36030955)}
+:where(.xmas) h1{text-shadow:0 .04em .12em #23020666}
+:where(.xmas) h1 span:after,:where(.xmas) h1 span:before{color:#ffffff}
+:where(.xmas) h1 strong{text-shadow:0 .035em 0 #ad754e,0 .088em .26em #3f040b80}
+:where(.xmas) .blurb{color:#fbf4f4;text-shadow:0 2px 9px #3603099c}
+:where(.xmas) .button{color:var(--btn-ink);background:var(--btn);border:2px solid var(--btn);box-shadow:0 6px 20px #1e010466}
+:where(.xmas) .button:hover{box-shadow:0 6px 20px #1e010466;background:var(--btn-hover);border-color:var(--btn-hover)}
+:where(.xmas) .button:active{box-shadow:0 2px 8px #1e010466}
+:where(.xmas) .help{text-shadow:0 2px 8px #43040c}
+:where(.xmas) .countdown{color:#ffffff;background:#39040aaf;box-shadow:0 4px 18px #2a030725}
+:where(.xmas) .countdown b{color:#ffffff}
+:where(.xmas) .countdown svg{color:#ffffff}
+:where(.xmas) #game{background:linear-gradient(#4f050e,#950a1a 40%,#e1a8a6)}
+:where(.xmas) #game:after{box-shadow:inset 0 -80px 90px -70px #36030996;background:linear-gradient(#2d030888,transparent 17%)}
+:where(.xmas) .game-ui button,:where(.xmas) .viewbuttons button{box-shadow:0 3px 14px #38040a38}
+:where(.xmas) #instructions,:where(.xmas) #aim{box-shadow:0 10px 30px #2e030838}
+:where(.xmas) #instructions{color:#fbf4f4}
+:where(.xmas) #aim{border:1px solid #ffffff88}
+:where(.xmas) .gauge{box-shadow:0 0 0 2px #ffffff4a,inset 0 3px 5px #33030944}
+:where(.xmas) .marker{filter:drop-shadow(0 5px 6px #44040c50)}
+:where(.xmas) .marker i{color:#ffffff;border:2px solid #ffffff}
+:where(.xmas) .marker.complete i{color:#ffffff}
+:where(.xmas) #toast{color:#59060f;box-shadow:0 10px 28px #47050c44}
+:where(.xmas) .fallback{background:linear-gradient(#4b050d70,#48050d61),var(--night,none) 65% 100%/cover}
+:where(.xmas) .fallback img{filter:drop-shadow(2px 6px 8px #350309aa)}
+:where(.xmas) #make{background:linear-gradient(#360309d9,#48050de8),var(--night,none) 50% 90%/cover}
+:where(.xmas) .writing header{background:linear-gradient(#320309,transparent)}
+:where(.xmas) .preview canvas,:where(.xmas) #revealArt{box-shadow:0 16px 40px #25020655}
+:where(.xmas) #pop{box-shadow:0 16px 90px #2b030766}
+:where(.xmas) #pop::backdrop{background:#38040aaa}
+:where(.xmas) #pop.treat #modal{--btn:#fff;--btn-hover:#ffe4e1;--btn-ink:#8a0f1c}
+:where(.xmas) #modal input,:where(.xmas) #modal textarea{border-color:#d6c8c8}
+:where(.xmas) #modal .socials button{background:#6006110c;color:#600611}
+:where(.xmas) #modal #savePicture{box-shadow:0 5px 18px #4c050d30}
+:where(.xmas) .close{background:#4f050e0d}
+@media(max-aspect-ratio:1/1){
+ :where(.xmas) .backdrop{background:linear-gradient(#350309 0%,#4c050d 39%,#660612 60%,#4c050d 100%)}
+ :where(.xmas) .backdrop:after{background:linear-gradient(0deg,#36030983,transparent 15%)}
+}
+
+/* trail.css */
+:where(.xmas) #journey{background:#300308}
+:where(.xmas) #square{background:#360309}
+:where(.xmas) .chapter:after{background:linear-gradient(#27030777,transparent 19%,transparent 72%,#1e0205ca 100%)}
+:where(.xmas) h1{text-shadow:0 3px 0 #5a0812,0 5px 22px #3f040b}
+:where(.xmas) #title span{color:#ffffff;text-shadow:0 0 24px #eeb66930,0 3px 12px #210206}
+:where(.xmas) header .countdown{color:#fbf4f4;text-shadow:0 2px 6px #260206}
+:where(.xmas) #santa{filter:drop-shadow(0 4px 6px #26020663)}
+:where(.xmas) .place{background:#39040ae8;color:#ffffff;border:1px solid #ffffffb8;box-shadow:0 4px 15px #1f020573}
+:where(.xmas) .place:after{border:1px solid #ffffff}
+:where(.xmas) .place:hover,:where(.xmas) .place:focus-visible{color:#38040a}
+:where(.xmas) .place.last{border-color:#fff;box-shadow:0 6px 23px #1e010480}
+:where(.xmas) .place svg{color:#ffffff}
+:where(.xmas) .place.found:before{color:#ffffff}
+:where(.xmas) #travel{color:#ffffff}
+:where(.xmas) #travel button{text-shadow:0 2px 6px #270307}
+:where(.xmas) #travel button:not(#next){color:#ffffff}
+:where(.xmas) #travel svg{color:#ffffff}
+:where(.xmas) .chapter:not(#square):after{background:linear-gradient(#1d0205bf,#2a030789 25%,#2e030821 56%,#2e030822 70%,#1f0205e0),radial-gradient(ellipse at 50% 24%,#2803077a,transparent 64%)}
+:where(.xmas) .story{color:#ffffff}
+:where(.xmas) .story p.done{color:#ffffff}
+@media(max-aspect-ratio: 7/5){
+ :where(.xmas) #square{background:#39040a}
+}
+@media(max-aspect-ratio: 9/10){
+ html[data-time=day]:where(.xmas) .place[data-go=tower]{left:24.5%}
+}
+
+/* tree.css */
+:where(.xmas) #evergreen{background:#38040a}
+:where(.xmas) #evergreen:after{background:linear-gradient(#2d0308aa,#47050c60 52%,#2c0308bd 92%),radial-gradient(ellipse at center,#db949261,transparent 61%)}
+:where(.xmas) #branches>img{filter:drop-shadow(0 10px 14px #26020785)}
+:where(.xmas) #garlands{background:linear-gradient(#56050fed,#260207f5);border:1px solid #ffffff88;box-shadow:0 7px 22px #26020640}
+
+/* bar.css */
+:where(.xmas) #bar{background:#39040ad9;border:1px solid #ffffff66;box-shadow:0 3px 14px #22020640}
+:where(.xmas) #bar button{color:#ffffff}
+:where(.xmas) #bar button:is(:active,[aria-expanded=true]){background:#810816}
+@media(hover:hover){
+ :where(.xmas) #bar button:hover{background:#810816}
+}
+:where(.xmas) #bar svg{color:#ffffff}
+:where(.xmas) #collection b{color:#ffffff}
+:where(.xmas) #settingsButton .live{box-shadow:0 0 0 2px #46040c}
+:where(.xmas) #settings{background:#41040b}
+:where(.xmas) #settings input{accent-color:#fff}
+
+/* winter.css */
+html[data-time=day]:where(.xmas){--sky:#b10b1f;--shade:#5c0610}
+html:not([data-time=night]):where(.xmas) #title h1{text-shadow:0 3px 0 #5a0812,0 4px 20px var(--shade)}
+
+/* rounds.css */
+:where(.xmas) #match{background:#8a1020 var(--forest,none) center bottom/cover}
+:where(.xmas) #pairs .twin{box-shadow:0 8px 18px #2e030880}
+:where(.xmas) #pairs .twin.found{box-shadow:0 0 0 3px #ffdb82,0 8px 22px #2e030880}
+:where(.xmas) #pairCount{color:#ffffff;text-shadow:0 2px 6px #270307}
+:where(.xmas) :is(#pairsAgain,#hideAgain){color:#ffffff;text-shadow:0 2px 6px #270307}
+:where(.xmas) #match:after{background:linear-gradient(#350309c9,#35030966 34%,transparent 62%,transparent 74%,#1f0205d9)!important}
+:where(.xmas) #seek{background:#47050c}
+:where(.xmas) #seek:after{background:linear-gradient(#350309cc,#3503096b 23%,transparent 38%,transparent 80%,#1f0205c7)!important}
+html[data-time=day]:where(.xmas) #evergreen{background:#b10b1f}
+html[data-time=day]:where(.xmas) #match{background-color:#c93a48}
+html[data-time=day]:where(.xmas) #seek{background:#b10b1f}
+html[data-time=day]:where(.xmas) :is(#flight,#evergreen):after{background:linear-gradient(#5c0610c9,#5c06108a 30%,#5c06101f 52%,transparent 70%,#5c0610d9)}
+html[data-time=day]:where(.xmas) #match:after{background:linear-gradient(#5c0610d9,#5c0610a6 26%,#5c061026 52%,transparent 74%,#5c0610d9)!important}
+html[data-time=day]:where(.xmas) #seek:after{background:linear-gradient(#5c0610d6,#5c06107a 23%,transparent 38%,transparent 80%,#5c0610c7)!important}
+html[data-time=day]:where(.xmas) .fallback{background-image:linear-gradient(#5c06108a,#5c061061),var(--hills-day,none)}
+:where(.xmas) .toy.snowman{background:var(--snowman,none) 50% 70%/auto 90% no-repeat,linear-gradient(#d4827f66,#d4827f00),var(--forest,none) 30% 100%/cover,#e8bcba}
+:where(.xmas) .toy.deer{background:var(--deer,none) 50% 70%/auto 90% no-repeat,var(--night,none) 82% 100%/cover,#740714}
+:where(.xmas) .toy.santa{background:var(--santa,none) 50% 100%/94% auto no-repeat,var(--rooms,none) 9% 100%/355.6% 200% no-repeat,#5b0610}
+:where(.xmas) #toyNote{color:#ffffff;text-shadow:0 2px 6px #270307}
+
+/* The tag on the title and the wishes between screens (xmas.js) */
+.tag{position:absolute;left:var(--tag-x,-21%);top:calc(100% + var(--string,24px) - .2em);margin:0;transform-origin:50% -24px;rotate:-5deg;animation:swing 4.5s ease-in-out infinite}
+.tag:before{content:"";position:absolute;left:50%;bottom:calc(100% - 10px);height:calc(var(--string,24px) + 12px);width:1.5px;background:#fffc}
+.tag b{display:block;position:relative;padding:19px 16px 10px;border-radius:9px;background:#fffaf0;color:#8a0f1c;font:700 var(--tag-size,21px)/1 Fraunces,serif;letter-spacing:-.01em;white-space:nowrap;box-shadow:inset 0 0 0 4px #fffaf0,inset 0 0 0 5px #c4182a66,0 8px 22px #1e010480}
+.tag b:before{content:"";position:absolute;left:50%;top:7px;translate:-50% 0;width:7px;height:7px;border-radius:50%;background:#6d0a16}
+@keyframes swing{50%{rotate:4deg}}
+#wishes{position:fixed;inset:0;z-index:4;overflow:hidden;pointer-events:none}
+:is(.playing,.writing) #wishes{display:none}
+/* Closed, a wish is only a small round icon, so the village stays in view. Its words are there for screen readers. */
+.wishCard{position:absolute;left:0;top:0;width:48px;height:48px;border-radius:50%;background:#fffaf0;box-shadow:inset 0 0 0 3px #fffaf0,inset 0 0 0 4px #c4182a66,0 6px 18px #1e010480;will-change:transform;pointer-events:none}
+.wishCard span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* An open card lies over everything else on the page. */
+#wishes.reading{z-index:23}
+.wishCard:hover,.wishCard:active{translate:none}
+.parcel{display:block;aspect-ratio:1;background:url(assets/gifts.svg) calc(var(--n)*20%) 0/600% 100% no-repeat}
+.wishCard .parcel{width:39px}
+/* An open card: a note that unfolds, the wish on its cover and the verse inside. */
+.leaf{position:absolute;z-index:2;width:min(100vw - 24px,336px);transform-origin:50% 0;perspective:1100px;border-radius:16px;color:#6d0a16;text-align:center;animation:lift .4s .15s both}
+.leaf:after{content:"";position:absolute;z-index:2;inset:5px;border:1px solid #c4182a66;border-radius:12px;animation:appear .35s .3s both}
+.cover{position:relative;z-index:1;display:grid;justify-items:center;gap:7px;padding:20px 22px 15px;border-radius:16px 16px 0 0;background:#fffaf0}
+.cover .parcel{width:72px;margin-bottom:-2px}
+.leaf h2{margin:0;font:650 21px/1.2 Fraunces,serif;color:inherit;text-shadow:none;text-wrap:balance}
+.leaf blockquote{margin:0;padding:21px 24px 23px;border-radius:0 0 16px 16px;transform-origin:50% 0;background:linear-gradient(#ecd6c4,#fffaf0 20px);animation:unfold .42s .06s cubic-bezier(.2,.8,.3,1) both}
+.leaf p{margin:0 0 13px;font:480 18px/1.42 Fraunces,serif;color:#43070f;text-shadow:none;text-wrap:balance}
+.leaf cite{font:750 16px/1.2 Urbanist,sans-serif}
+@keyframes unfold{from{transform:rotateX(-94deg)}}
+@keyframes lift{from{box-shadow:0 0 0 #2b030700}to{box-shadow:0 14px 50px #2b030799}}
+/* The card stays in place under its open note, unseen, to keep the keyboard's focus. */
+.wishCard.open{filter:opacity(0)}.wishCard:focus-visible~.leaf{outline:3px solid #ffd178;outline-offset:4px}
+@media(max-aspect-ratio:9/10){.tag{--tag-x:-29%;--string:12px;--tag-size:min(4.3vw,2.1dvh,24px)}.tag b{padding:15px 11px 7px}.tag b:before{top:5px}:where(.xmas) #title{top:calc(12% - 1.6dvh)}}
+@media(max-aspect-ratio:9/10) and (min-width:700px){.tag{--tag-x:15%;--string:22px;--tag-size:20px}}
+/* Short phones: the tower sign steps down the spire to make room for the tag. */
+@media(max-aspect-ratio:9/10) and (max-height:760px){:where(.xmas) .place[data-go=tower]{top:calc(38.5% + 26px)}html[data-time=day]:where(.xmas) .place[data-go=tower]{top:calc(39.5% + 24px)}}
+@media(max-height:600px) and (min-aspect-ratio:1/1){.tag{--tag-x:-34%;--string:23px;--tag-size:16px}.tag b{padding:16px 11px 7px}}
+/* On a phone held sideways it opens like a book. */
+@media(max-height:480px){.leaf{width:min(100vw - 24px,540px);display:grid;grid-template-columns:2fr 3fr}.cover{align-content:center;border-radius:16px 0 0 16px}.leaf blockquote{align-content:center;border-radius:0 16px 16px 0;transform-origin:0 50%;background:linear-gradient(90deg,#ecd6c4,#fffaf0 20px);animation-name:unfoldSide}}
+@keyframes unfoldSide{from{transform:rotateY(94deg)}}
+@media(prefers-reduced-motion:reduce){.tag,.leaf,.leaf *,.leaf:after{animation:none}.leaf{box-shadow:0 14px 50px #2b030799}}
+
+/* The carol film (carol.js) fills its section. On upright screens its night sky and field go on above and below it. */
+#carol{--night:#0c1235;--field:#2b356c;background:var(--field)}
+#carol.chapter:after{z-index:1;background:linear-gradient(#0008,#0000 24%,#0000 68%,#0009)}
+#carol video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:32% 50%}
+/* The last scene glides over to Santa and the family at the door, where the screen is too narrow for all of it. */
+@media(min-width:700px){#carol[data-scene=wish] video{object-position:60% 50%;transition:object-position 3s ease-in-out}}
+#carolSky{position:absolute;inset:0;z-index:2;width:100%;height:100%;pointer-events:none}
+#carol .story{left:71%;top:27.5%;translate:none;width:27vw;text-align:left;z-index:3;transition:opacity .9s,visibility .9s}
+/* Dusk falls over the snow behind the title, and lifts with it. */
+#carol .story:before{content:'';position:absolute;z-index:-1;top:-100dvh;bottom:-100dvh;left:-6vw;width:37vw;background:linear-gradient(90deg,#0000,#0008 34%);pointer-events:none}
+@media(prefers-reduced-motion:reduce){#carol .story p span{display:none}}
+#carol .story h2{font-size:clamp(30px,min(5.4vw,10dvh),104px);line-height:1}
+#carol .story p{margin-top:12px}
+#carol:not([data-scene=near]) .story{opacity:0;visibility:hidden}
+#carolWish{position:absolute;z-index:3;left:50%;top:15%;translate:-50% 0;margin:0;padding:.12em .3em .24em;font:400 min(13vw,25dvh)/1 Waterfall,cursive;color:#fff2d6;-webkit-text-stroke:.012em;text-shadow:0 0 .2em #ffbe5a80,0 .02em .06em #0007;white-space:nowrap;pointer-events:none;visibility:hidden;mask:linear-gradient(90deg,#000 46%,#0000 54%) 100% 0/220% 100% no-repeat}
+#carol[data-scene=wish] #carolWish{visibility:visible;mask-position:0 0;transition:mask-position 2.4s ease-out}
+.carols{position:absolute;z-index:3;left:50%;bottom:max(82px,11.5dvh);translate:-50% 0;display:grid;justify-items:center;gap:9px;pointer-events:none}
+.carols :is(button,#ask>div){pointer-events:auto}
+.carols>[role=group]{display:flex;gap:7px}
+#carolHint{margin:0;font-size:.95rem;font-weight:650;line-height:1.2;text-shadow:0 1px 6px #000;white-space:nowrap;pointer-events:none}
+#carolHint:empty{display:none}
+/* Small to look at, so that the film stays clear; the finger has more room than it sees. */
+[data-carol]{position:relative;min-width:0;min-height:32px;padding:0 clamp(8px,2.6vw,14px);border:1px solid #ffffff61;border-radius:16px;background:#2b0309c2;color:#fff;font-size:clamp(12px,3.5vw,14px);font-weight:620;line-height:1;white-space:nowrap}
+[data-carol]:after{content:'';position:absolute;inset:-7px -4px}
+[data-carol]:hover{background:#59060f}
+[data-carol][aria-pressed=true]{background:#c4182a;border-color:#fff}
+/* On computers and wide tablets the buttons stand on the snow at the bottom, in the middle and clear of the singers' feet. The way on moves to the corner for them. */
+@media(min-width:900px) and (min-aspect-ratio:1/1) and (min-height:501px){
+ .carols{bottom:max(20px,2.9dvh)}
+ #travel #next.aside{left:auto;right:max(24px,3vw);translate:none;bottom:max(15px,calc(2.4dvh - 1px));flex-flow:row;gap:8px}
+}
+@media(max-aspect-ratio:1/1){
+ #carol{background:linear-gradient(var(--night) 40%,var(--field) 74%)}
+ /* The singers' feet stand just above the buttons; the snow before them runs on behind. */
+ #carol video{--film:min(72dvh,142vw);top:auto;bottom:calc(max(76px,11.5dvh) + 44px - var(--film)*.25);height:var(--film);object-position:50% 80%;mask:linear-gradient(#0000,#000 9%,#000 84%,#0000)}
+ #carol .story{left:50%;top:max(92px,14%);translate:-50% 0;width:94%;text-align:center}
+ #carol .story:before{display:none}
+ #carol .story h2{font-size:clamp(32px,min(9.6vw,6.2dvh),76px)}
+ #carol .story p{margin-top:6px}
+ #carolWish{font-size:min(18.5vw,15dvh);top:max(84px,13%)}
+}
+@media(max-aspect-ratio:1/1) and (min-width:700px){
+ #carol video{--film:min(64dvh,92vw);bottom:calc(max(76px,11.5dvh) + 46px - var(--film)*.12);object-position:27% 50%}
+}
+@media(max-height:500px) and (min-aspect-ratio:1/1){
+ #carol .story{top:62px}#carol .story h2{font-size:min(9dvh,5vw)}#carol .story p{display:none}
+ .carols{left:auto;right:max(14px,env(safe-area-inset-right));bottom:18px;translate:none;justify-items:end;gap:12px}
+ .carols>[role=group]{flex-direction:column;gap:12px}
+ [data-carol]{font-size:13px;padding:0 13px}[data-carol]:after{inset:-7px -8px}
+}
+@media(prefers-reduced-motion:reduce){#carol .story,#carol #carolWish,#carol[data-scene=wish] video{transition:none}}
+/* When a carol is over: a menu card just above the buttons, asking to the cake and wine at the Bakery. */
+#ask{position:absolute;left:50%;bottom:calc(100% + 12px);translate:-50% 0}
+.carols>#ask{display:block;width:auto}
+#ask>div:not([hidden]){display:grid;grid-template-columns:min(96px,22vw) auto 1fr;column-gap:14px;align-items:center;width:min(440px,calc(100vw - 24px));padding:12px 18px 12px 12px;border-radius:14px;background:#fff6e3;color:#4c050d;box-shadow:0 10px 34px #1e0104a6;text-align:left;animation:asked .5s cubic-bezier(.2,.9,.3,1)}
+#ask img{grid-row:1/3;display:block;width:100%;height:auto}
+#ask p{grid-column:2/4;margin:0;font-size:1rem;font-weight:560;line-height:1.32}
+#ask b{display:block;font:680 1.14rem/1.2 Fraunces,serif;color:#7d0c19;margin-bottom:2px}
+#askYes{justify-self:start;min-height:44px;margin-top:8px;padding:0 20px;font-size:1rem;background:#7d0c19;color:#fff;white-space:nowrap}
+#askYes:hover{background:#59060f}
+#askNo{justify-self:start;min-height:44px;margin-top:8px;padding:0 4px;font-size:1rem;font-weight:650;color:#7d0c19;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+@keyframes asked{from{opacity:0;transform:translateY(14px)}}
+@media(max-height:500px) and (min-aspect-ratio:1/1){#ask{left:auto;right:calc(100% + 12px);bottom:32px;translate:none}#ask>div:not([hidden]){width:min(400px,calc(100vw - 190px));grid-template-columns:76px auto 1fr}}
+@media(max-width:350px){#ask>div:not([hidden]){column-gap:10px;padding:10px}#askYes{padding:0 14px}}
+@media(prefers-reduced-motion:reduce){#ask>div:not([hidden]){animation:none}}

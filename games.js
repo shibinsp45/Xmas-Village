@@ -1,0 +1,317 @@
+'use strict';
+const $=(sel,root=document)=>root.querySelector(sel);
+const $$=(sel,root=document)=>Array.from(root.querySelectorAll(sel));
+const clamp=(n,min=0,max=1)=>Math.min(max,Math.max(n,min));
+const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const storage={read(k,d){try{return JSON.parse(localStorage.getItem('soulx26-'+k))??d}catch{return d}},
+ write(k,v){try{localStorage.setItem('soulx26-'+k,JSON.stringify(v))}catch{}}};
+const rest=ms=>new Promise(r=>setTimeout(r,ms));
+// The style sheets draw the scenes, icons and decorations by name (--square, --rooms and so on). A browser never asks again
+// for a picture a style sheet has lost, and phones lose them on the way, so each is fetched here until it comes.
+const scenery={};
+const paint=name=>scenery[name]??=(async()=>{
+ const root=document.documentElement;
+ for(let n=root.dataset.lost===name?1:0,wait=800;;n++,wait=Math.min(wait*1.8,15000)){
+  const img=new Image();img.src=art(name)+(n?'?'+n:'');
+  try{await img.decode();root.style.setProperty('--'+name,'url("'+img.src+'")');return}catch{await rest(wait)}
+ }
+})();
+// The square first, then the icons and the rooms of the first round, then the rest. A visitor here to read a card waits for none of them.
+const inTurn=names=>location.search||location.hash?Promise.resolve():Promise.race([Promise.all(names.map(paint)),rest(9000)]);
+const firstView=inTurn([squarePicture(villageTime())]).then(()=>inTurn(['things','rooms']));
+firstView.then(()=>['things','rooms','night','ornaments','forest'].forEach(paint));
+const pop=$('#pop'),modal=$('#modal');
+let toastId;
+function notice(msg){
+ const el=$('#toast');(pop.open?pop:document.body).append(el);el.textContent=msg;el.classList.add('show');clearTimeout(toastId);toastId=setTimeout(()=>el.classList.remove('show'),2200)
+}
+// What to open again when a dialog on top of another is closed.
+let backTo=null;
+function dialog(content,style=''){
+ backTo=null; toggleSettings(false);
+ pop.className=style;modal.innerHTML=content;if(!pop.open)pop.showModal();pop.scrollTop=0
+}
+function closePop(){pop.close()}
+$('.close').onclick=closePop;pop.onclick=e=>{if(e.target===pop&&e.clientX!==0){let r=pop.getBoundingClientRect();if(e.clientX<r.x||e.clientX>r.right||e.clientY<r.y||e.clientY>r.bottom)closePop()}};
+pop.addEventListener('close',()=>{if(!pop.open){modal.replaceChildren();document.body.append($('#toast'));const back=backTo;backTo=null;back?.()}});
+// A dialog over another. Closing it brings the first one back just as it was.
+function dialogOver(content,style){
+ const held=pop.open&&{nodes:[...modal.childNodes],style:pop.className,top:pop.scrollTop,back:backTo};
+ dialog(content,style);
+ if(held)backTo=()=>{pop.className=held.style;modal.replaceChildren(...held.nodes);pop.showModal();pop.scrollTop=held.top;backTo=held.back}
+}
+function burst(node){
+ if(reduced)return;
+ const rect=node.getBoundingClientRect(),x=rect.left+rect.width/2,y=rect.top+rect.height/2;
+ for(let i=0;i<22;i++){
+  const el=document.createElement('div');el.className='spark';el.innerHTML='<svg><use href="#i-star"/></svg>';(pop.open?pop:document.body).append(el);
+  const a=i*2*Math.PI/22,r=50+Math.random()*105;
+  const at=(n,f,s)=>'translate('+(x-8+Math.cos(a)*n*r)+'px,'+(y-8+Math.sin(a)*n*r+f)+'px) scale('+s+') rotate('+(n*320)+'deg)';
+  const anim=el.animate([{transform:at(0,0,0)},{transform:at(.71,-45,1),offset:.36},{transform:at(1,45,.24),opacity:0}],{duration:830+Math.random()*380,easing:'ease-out'});anim.onfinish=()=>el.remove()
+ }
+}
+/* Settings hold the music, sound effects and night mode. */
+const settings=$('#settings'),settingsButton=$('#settingsButton');
+function toggleSettings(open){settings.hidden=!open;settingsButton.setAttribute('aria-expanded',String(open))}
+settingsButton.onclick=()=>toggleSettings(settings.hidden);
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#settings,#settingsButton'))toggleSettings(false)});
+$('header').addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||settings.hidden)return;
+ e.stopPropagation();toggleSettings(false);settingsButton.focus()
+});
+/* Christmas songs. Music begins only with a visitor action; where the browser wants another touch first, it waits for that one (see trail.js). */
+const songs=[['kannum','Kannum Kannum Kathirunnu'],['gabriyelinte','Gabriyelinte'],['jingle','Jingle Bells'],['wish','We Wish You a Merry Christmas'],['halls','Deck the Halls'],['tannenbaum','O Christmas Tree'],['joy','Joy to the World'],['silent','Silent Night'],['midnight','Midnight in the Pines']];
+$('#songs').innerHTML=songs.map(([id,name])=>'<button data-track="'+id+'">'+name+'</button>').join('');
+const track=new Audio(),chime=new Audio('assets/star.mp3');
+// The village opens with this one, or with the song the visitor chose in Settings. Whoever comes to the carol first hears the first carol (carol.js).
+const WELCOME='wish';
+let musicName=storage.read('chosenSong',WELCOME),musicWanted=storage.read('playMusic',true),musicStarted=false;
+if(!songs.some(([id])=>id===musicName))musicName=WELCOME;
+track.preload='none';track.volume=clamp(storage.read('volume',.44));$('#volume').value=track.volume*100;
+$('#fx').checked=storage.read('effects',true);
+function sound(rate=1){if(!$('#fx').checked)return;let bell=chime.cloneNode();bell.volume=.35;bell.playbackRate=rate;bell.preservesPitch=false;bell.play().catch(()=>{})}
+$('#fx').onchange=()=>{storage.write('effects',$('#fx').checked);sound()};
+function radioUI(){
+ settingsButton.classList.toggle('on',!track.paused);
+ settingsButton.setAttribute('aria-label',track.paused?'Settings':'Settings, music playing');
+ $('#pause').textContent=track.paused?'Play music':'Pause music';
+ $$('[data-track]').forEach(b=>{b.classList.toggle('selected',b.dataset.track===musicName);b.setAttribute('aria-pressed',String(b.dataset.track===musicName))})
+}
+// A card greets whoever scratches it: a voice first, then the song its sender chose. Both come from this one player, because a phone lets only a player that a tap has started go on by itself.
+let speaking=false,spoken=false,sings='';
+function newGreeting(){if(speaking)track.pause();speaking=spoken=false;sings=''}
+// True while someone who keeps the music off listens to their card, see #listen in cards.js.
+let onlyListening=false;
+// Asked for with every touch of the cover until it is heard.
+function greet(){
+ if(!musicWanted||spoken)return;
+ if(!speaking){speaking=true;track.src='assets/greeting.mp3'}
+ musicStarted=true;track.play().then(()=>{spoken=true},()=>{})
+}
+function singAfter(song){
+ if(!musicWanted)return;
+ greet();if(!speaking)return playMusic(song);
+ sings=musicName=song;radioUI()
+}
+function playMusic(song=musicName){
+ speaking=false;musicStarted=true;musicWanted=true;musicName=song;storage.write('playMusic',!onlyListening);
+ if(!track.src.endsWith('/'+song+'.mp3'))track.src='assets/'+song+'.mp3';
+ track.play().catch(()=>{});radioUI()
+}
+track.onplay=track.onpause=radioUI;track.onended=()=>{
+ if(!speaking)return playMusic(carol.next?.()||songs[(songs.findIndex(([id])=>id===musicName)+1)%songs.length][0]);
+ speaking=false;radioUI();if(sings||!pop.open)playMusic(sings||musicName)
+};
+$('#pause').onclick=()=>{onlyListening=false;if(track.paused)playMusic();else{musicWanted=false;storage.write('playMusic',false);track.pause()}};
+$('#volume').oninput=e=>{track.volume=+e.target.value/100;storage.write('volume',track.volume)};
+$$('[data-track]').forEach(b=>b.onclick=()=>{storage.write('chosenSong',b.dataset.track);playMusic(b.dataset.track)});radioUI();
+document.addEventListener('visibilitychange',()=>{if(document.hidden)track.pause();else if(musicStarted&&musicWanted)playMusic()});
+function clock(){
+ const t=new Date(),left=new Date(2026,11,25)-t;
+ let n=Math.ceil(left/1000);
+ $('#until').textContent=n>0?'Christmas in':festive()?'Merry Christmas!':'Happy holidays!';
+ $('#clock').textContent=n>0?(n>=86400?Math.floor(n/86400)+'d ':'')+[Math.floor(n/3600)%24,Math.floor(n/60)%60,n%60].map(v=>String(v).padStart(2,'0')).join(' : '):''
+ // At midnight the village changes its look for Christmas, and back again after 31 December. Someone in the middle of a round, a song or a card is left in peace.
+ if(xmas!==festive()&&at===0&&!pop.open&&book.hidden&&game.hidden&&settings.hidden&&track.paused)location.reload()
+}
+// Day and night. villageTime (index.html) follows the clock until the visitor chooses; the choice is then kept.
+const moonIcon='M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z',sunIcon='M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10M12 1v2M12 21v2M1 12h2M21 12h2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4';
+let shownSky;
+function showSky(){
+ const time=villageTime();if(time===shownSky)return;shownSky=time;
+ const night=time==='night',next=night?'Day mode':'Night mode';
+ document.documentElement.dataset.time=time;$('#nightMode').checked=night;
+ paint(squarePicture(time));firstView.then(()=>{paint(night?'market':'market-day');if(!night)paint('hills-day')});
+ $('#sky span').textContent=next;$('#sky').setAttribute('aria-label',next);$('#sky path').setAttribute('d',night?sunIcon:moonIcon);
+ scene?.daylight?.(!night)
+}
+upright.addEventListener('change',()=>paint(squarePicture(shownSky)));
+function chooseSky(time){storage.write('sky',time);showSky()}
+$('#sky').onclick=()=>chooseSky(shownSky==='night'?'day':'night');
+$('#nightMode').onchange=e=>chooseSky(e.target.checked?'night':'day');
+
+let seed=431;const rnd=()=>((seed=seed*16807%2147483647)-1)/2147483646;
+const snow=$('#snow'),ctx=snow.getContext('2d');
+let flakes=[],prev=0,snowfall=1;
+// Near flakes are large, soft and fast; far ones are small and slow. trail.js thins the fall away from the square.
+const puff=document.createElement('canvas');puff.width=puff.height=32;
+{const g=puff.getContext('2d'),soft=g.createRadialGradient(16,16,0,16,16,16);soft.addColorStop(0,'#fff');soft.addColorStop(.45,'#ffffffb8');soft.addColorStop(1,'#fff0');g.fillStyle=soft;g.fillRect(0,0,32,32)}
+function resizeSnow(){
+ const scale=Math.min(devicePixelRatio,1.5);snow.width=innerWidth*scale;snow.height=innerHeight*scale;ctx.setTransform(scale,0,0,scale,0,0);
+ flakes=Array.from({length:Math.min(430,Math.ceil(innerWidth*innerHeight/2900)+90)},()=>{const near=rnd()**2.4;return {x:rnd()*innerWidth,y:rnd()*innerHeight,near,s:.7+near*3.9,a:.4+rnd()*.5-near*.12}})
+}
+function drawSnow(t){
+ if(t-prev>31&&!document.body.classList.contains('indoors')){
+  let dt=Math.min(54,t-prev);prev=t;ctx.clearRect(0,0,innerWidth,innerHeight);ctx.fillStyle='#fffcf6';
+  const wind=Math.sin(t*.00023)*.022+Math.sin(t*.00071)*.013,falling=Math.ceil(flakes.length*snowfall);
+  for(let i=0;i<falling;i++){
+   const f=flakes[i];
+   f.y+=dt*(.019+.062*f.near);f.x+=dt*(wind*(.5+2*f.near)+Math.sin(f.a*39+t*.0008)*.009);
+   if(f.y>innerHeight+10)f.y=-10;if(f.x>innerWidth+10)f.x=-10;else if(f.x<-10)f.x=innerWidth+10;
+   ctx.globalAlpha=f.a;
+   if(f.near>.3){const r=f.s*1.9;ctx.drawImage(puff,f.x-r,f.y-r,r*2,r*2)}
+   else{ctx.beginPath();ctx.arc(f.x,f.y,f.s,0,Math.PI*2);ctx.fill()}
+  }
+ }
+ requestAnimationFrame(drawSnow)
+}
+resizeSnow();addEventListener('resize',resizeSnow);if(!reduced)requestAnimationFrame(drawSnow);
+const houses=['Holly House','Frost Cottage','Pine Lodge','The Toymaker','Gingerbread Inn','Mint Chalet','Starling Hall','The Bakery'];
+const gifts=['a velvet stocking','a pair of skates','a wooden train','a toy telescope','a tin of cookies','a knitted scarf','a rocking horse','a little brass bell'];
+let won=new Set(storage.read('delivered',[]).filter(i=>houses[i]));
+let perfect=new Set(storage.read('bullseyes',[]).filter(i=>won.has(i)));
+let gold=false;
+let scene,phase='menu',selected=-1,round=0,run=0,playerSpeed=storage.read('slow',false)?0.55:1;
+function tick(){clock();showSky()}
+tick();setInterval(tick,1000);
+let aiming={t:0,period:2300,position:0,center:0,width:0};
+const intro=$('#journey'),game=$('#game'),book=$('#make'),helpButtons=$$('[data-help]');
+function updateScore(){
+ $('#delivered').textContent=won.size+' / 8';$('#perfect').textContent=perfect.size;
+ $$('.marker').forEach((b,i)=>{let complete=won.has(i);b.disabled=complete;b.classList.toggle('complete',complete);b.innerHTML='<i><b>'+(complete?'✓':i+1)+'</b></i>';b.setAttribute('aria-label',(complete?'✓, delivered to ':i+1+', fly to ')+houses[i])});
+ 
+}
+function progress(){
+ const completed=won.size===8,onward=allFound()?'Go to the Post Office':'Find the next gift';
+ dialog((completed?'<img class="banner" src="assets/sleigh.webp" alt="">':'')+'<h2>'+(completed?'Every house is glowing!':'Delivery log')+'</h2><p>'+won.size+' of 8 presents delivered · '+perfect.size+' perfect drops</p>'+
+ (completed?'<p class="gift-note">All eight families have their presents.</p>':'<div class="log">'+houses.map((house,i)=>'<button data-stop="'+i+'" '+(won.has(i)?'class="done" disabled':'')+'><span>'+(i+1)+'. '+house+'</span><span>'+(perfect.has(i)?'★ Perfect':won.has(i)?'Delivered':'Fly here')+'</span></button>').join('')+'</div>')+
+ '<div class="actions">'+(completed?'<button class="button" id="postNow">'+onward+'</button>':'<button class="button" id="flyOn">Keep flying</button><button class="textBtn" id="postNow">'+onward+'</button>')+'</div>'+(won.size?'<button id="again" class="textBtn">Play again</button>':''));
+ $$('[data-stop]').forEach(b=>b.onclick=()=>{closePop();if(game.hidden)startGame();else if(!book.hidden)leaveBook();if(phase!=='map')toMap();choose(+b.dataset.stop)});
+ $('#postNow').onclick=()=>travel(nextGift());
+ if($('#flyOn'))$('#flyOn').onclick=()=>{closePop();if(game.hidden)startGame()};
+ if($('#again'))$('#again').onclick=()=>{if(!completed){dialog('<h2>Start a new flight?</h2><p>Your deliveries will reset. Your saved Christmas card stays on this device.</p><div class="actions"><button class="button" id="confirmReset">Play again</button><button class="textBtn" id="keep">Cancel</button></div>');$('#keep').onclick=progress;$('#confirmReset').onclick=resetGame}else resetGame()}
+}
+function resetGame(){
+ closePop();won.clear();perfect.clear();storage.write('delivered',[]);storage.write('bullseyes',[]);updateScore();if(game.hidden)startGame();else{leaveBook();scene.reset();toMap()}scene.reset()
+}
+function help(){
+ dialog('<img src="assets/sleigh.webp" class="banner" alt=""><h2>How to play</h2><ol><li><b>Choose a rooftop.</b> Tap a number to fly there. Drag the park to turn it, or use the zoom controls.</li><li><b>Time your drop.</b> Tap Drop gift when the pointer is in the green. Land in the gold for a perfect star.</li><li><b>Light the windows.</b> Missed one? Try again. Fill all eight homes to earn the sleigh gift.</li></ol><label class="assist"><input type="checkbox" id="slow" '+(playerSpeed<1?'checked':'')+'> Slow down the pointer</label><button class="button" id="gotIt">'+(game.hidden?'Play now':'Back to the sleigh')+'</button>');
+ $('#slow').onchange=e=>{playerSpeed=e.target.checked?.55:1;storage.write('slow',playerSpeed<1)};
+ $('#gotIt').onclick=()=>{closePop();if(game.hidden)startGame()}
+}
+helpButtons.forEach(b=>b.onclick=help);$('#score').onclick=progress;
+function makeCard(){if(pop.open)closePop();if(friends&&!invitation)api().catch(()=>{});book.hidden=false;intro.inert=true;game.inert=true;document.body.classList.add('writing');book.scrollTop=0;if(scene)scene.pause(true)}
+function leaveBook(){hush();book.hidden=true;intro.inert=!game.hidden;game.inert=false;document.body.classList.remove('writing');if(scene&&!game.hidden)scene.pause(false)}
+function home(){
+ if(pop.open)closePop();if(!book.hidden){leaveBook();return}if(game.hidden){travel(0);return}
+ run++;game.hidden=true;intro.inert=false;document.body.classList.remove('playing');phase='menu';if(scene)scene.pause(true)
+}
+$('#home').onclick=home;$('#exit').onclick=home;
+const pins=houses.map((name,i)=>{const b=document.createElement('button');b.className='marker';b.title=name;b.onclick=()=>choose(i);$('#markers').append(b);return b});
+function startGame(){
+ if(!book.hidden)leaveBook();
+ intro.inert=true;game.hidden=false;document.body.classList.add('playing');
+ if(musicWanted&&track.paused)playMusic();
+ if(!scene){
+  try{scene=window.createVillage($('#viewport'),pins,won,choose,reduced)}catch(err){console.error('3D unavailable',err);scene=flatVillage()}
+  scene.daylight?.(shownSky==='day');
+ }
+ scene.pause(false);scene.resize();toMap()
+}
+function toMap(){
+ $('#cancel').disabled=false;
+ ++run;phase='map';selected=-1;game.classList.remove('flying');$('#aim').hidden=true;$('#instructions').hidden=false;
+ $('#instructions strong').textContent=won.size===8?'All presents delivered!':'Pick a rooftop';
+ $('#instructions span').textContent=won.size===8?'Tap your score to see your rewards.':won.size?(8-won.size)+(won.size===7?' home':' homes')+' left to fill':'Fill all 8 homes to earn a gift';
+ scene.map();updateScore()
+}
+function later(time,job){const token=run;setTimeout(()=>{if(run===token)job()},time)}
+function choose(i){
+ if(phase!=='map'||won.has(i)||!houses[i])return;
+ sound(.9);selected=i;phase='flying';game.classList.add('flying');$('#instructions').hidden=true;
+ $('#aim').hidden=false;$('#houseLabel').textContent=houses[i];$('#tip').textContent='Flying in with '+gifts[i]+'…';
+ $('#drop').disabled=true;$('#needle').style.left='0%';const size=.39-.013*won.size;
+ aiming={position:0,t:0,center:.34+((i*23+won.size*13)%32)/100,width:size,period:3940-won.size*120};
+ $('.zone').style.left=(aiming.center-size/2)*100+'%';$('.zone').style.width=size*100+'%';
+ scene.fly(i,aiming.center);
+ later(reduced?80:1100,()=>{phase='aim';$('#tip').textContent='Drop on green. Gold earns a star.';$('#drop').disabled=false;aiming.t=performance.now();round++;tickAim(aiming.t,round)})
+}
+function tickAim(now,sequence){
+ if(phase!=='aim'||sequence!==round)return;
+ let dt=clamp(now-aiming.t,0,55);aiming.t=now;
+ if(!pop.open&&!document.hidden&&book.hidden){
+  aiming.position=(aiming.position+dt*playerSpeed*2/aiming.period)%2;
+  const angle=aiming.position*Math.PI;
+  aiming.x=.5-.5*Math.cos(angle);
+  $('#needle').style.left=(aiming.x*100)+'%';scene.aim(angle)
+ }
+ requestAnimationFrame(t=>tickAim(t,sequence))
+}
+// Straight on to the next dark home. The cross on the way leads to the map, to choose another.
+function flyOn(from){
+ const next=houses.map((_,n)=>(from+1+n)%houses.length).find(n=>!won.has(n));
+ ++run;phase='map';choose(next)
+}
+function drop(){
+ if(phase!=='aim')return;
+ const i=selected,error=(aiming.x-aiming.center)/aiming.width,win=Math.abs(error)<=.5,best=Math.abs(error)<=.17;
+ phase='falling';$('#drop').disabled=true;$('#cancel').disabled=true;
+ $('#tip').textContent=win?'Down the chimney…':'A little wide…';scene.drop(error,win);
+ later(reduced?60:700,()=>{
+  $('#cancel').disabled=false;
+  if(win){
+   won.add(i);if(best)perfect.add(i);storage.write('delivered',[...won]);storage.write('bullseyes',[...perfect]);updateScore();
+   scene.light(i);sound(best?1.2:1);burst($('#houseLabel'));
+   $('#tip').textContent=best?'★ Perfect drop!':'Delivered to '+houses[i]+'!';
+   const full=won.size===8,earned=full&&!collected.has(4);if(full)winGift(4);
+   later(1050,()=>{
+    if(!full&&!pop.open&&book.hidden)return flyOn(i);
+    toMap();if(full&&!pop.open&&book.hidden)earned?flightSuccess():progress()
+   })
+  }else{
+   $('#tip').textContent='In the snow! Try the green zone.';aiming.period=Math.min(6000,aiming.period+450);phase='aim';$('#drop').disabled=false;
+   aiming.t=performance.now();round++;tickAim(aiming.t,round)
+  }
+ })
+}
+$('#drop').onclick=drop;$('#cancel').onclick=toMap;
+$('#zoomPlus').onclick=()=>scene.zoom(1.18);$('#zoomMinus').onclick=()=>scene.zoom(1/1.18);$('#recenter').onclick=()=>scene.center();
+addEventListener('resize',()=>{if(scene&&!game.hidden)scene.resize()});
+addEventListener('keydown',e=>{
+ if(pop.open||e.target.matches('input,textarea'))return;
+ if(e.key==='Escape'&&!settings.hidden){toggleSettings(false);return}
+ if(e.key==='Escape'&&!book.hidden){leaveBook();return}
+ if(game.hidden||!book.hidden)return;
+ if(e.key==='Escape'){if(phase==='map')home();else if(phase!=='falling')toMap()}
+ if(e.target.matches('button,a'))return;
+ if(e.code==='Space'){e.preventDefault();drop()}
+ if(phase==='map'&&/^[1-8]$/.test(e.key))choose(Number(e.key)-1)
+});
+function flatVillage(){
+ const view=$('#viewport');view.replaceChildren();view.classList.add('fallback');
+ const buildings=houses.map((h,i)=>{let img=new Image();img.src='assets/'+['cabin','lodge','bakery'][i%3]+'.svg';view.append(img);return img});
+ const s=new Image();s.id='littleSleigh';s.src=art('sleigh');view.append(s);
+ let angle=0,scale=1,dragX=null,stop=-1,left=.5,top=.49;
+ function glide(x,y){
+  const dx=(x-left)*view.clientWidth,dy=(y-top)*view.clientHeight;
+  const sign=dx<0?-1:1;
+  s.getAnimations().forEach(a=>a.cancel());
+  s.style.left=x*100+'%';s.style.top=y*100+'%';
+  s.style.transform='scaleX('+sign+')';
+  if(!reduced&&Math.hypot(dx,dy)>1){
+   const pose=(u,bank)=>'translate('+(-dx*(1-u))+'px,'+(-dy*(1-u)-Math.sin(Math.PI*u)*view.clientHeight*.105)+'px) scaleX('+sign+') rotate('+bank+'deg)';
+   s.animate({transform:[pose(0,0),pose(.25,-10),pose(.5,-4),pose(.75,5),pose(1,0)]},{duration:890,easing:'ease-in-out'})
+  }
+  left=x;top=y
+ }
+ function travelTo(i){
+  stop=i;
+  if(i<0)return glide(.5,.49);
+  const x=parseFloat(buildings[i].style.left)/view.clientWidth;
+  const y=(parseFloat(buildings[i].style.top)-52)/view.clientHeight;
+  glide(clamp(x,.21,.79),clamp(y,.23,.64))
+ }
+ function layout(){
+  let W=view.clientWidth,H=view.clientHeight;
+  buildings.forEach((img,i)=>{
+   let x=W*(.5+Math.sin(i*Math.PI/4+angle)*.355*scale),y=H*(.54-Math.cos(i*Math.PI/4+angle)*.26*scale);
+   img.style.left=x+'px';img.style.top=y+'px';img.classList.toggle('lit',won.has(i));
+   pins[i].style.transform='translate('+(x-24)+'px,'+(y-43)+'px)'
+  })
+ }
+ view.onpointerdown=e=>{view.setPointerCapture(e.pointerId);dragX=e.clientX};
+ view.onpointermove=e=>{if(dragX!=null&&phase==='map'){angle+=(e.clientX-dragX)*.006;dragX=e.clientX;layout()}};
+ view.onlostpointercapture=()=>dragX=null;
+ return {resize(){layout();travelTo(stop)},reset:layout,light:layout,zoom:k=>{scale=clamp(scale*k,.7,1.13);layout()},center(){angle=0;scale=1;layout()},map(){layout();travelTo(-1)},fly:travelTo,drop(){sound()},aim(){},pause(){}}
+}
+updateScore()
