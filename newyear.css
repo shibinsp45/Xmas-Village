@@ -1,0 +1,270 @@
+/* The New Year village: midnight blue, lantern gold and flame. Active only under html.eve; see newyear.js. */
+@font-face{font-family:"Mr De Haviland";src:url(assets/mr-de-haviland.woff2);font-display:swap}
+@font-face{font-family:"Caveat Brush";src:url(assets/caveat-brush.woff2);font-display:swap}
+@font-face{font-family:"Bodoni Moda Italic";src:url(assets/bodoni-italic.woff2);font-display:swap}
+@font-face{font-family:Limelight;src:url(assets/limelight.woff2);font-display:swap}
+.eve{--deep:#0a1546;--gold:#ffd27a;--flame:#ff9a3d;--cream:#fff7e2;--ink:#14204f;--wine:#9a3412}
+#villages{position:fixed;z-index:23;left:50%;translate:-50% 0;top:calc(env(safe-area-inset-top) + 73px);display:flex;padding:3px;border-radius:999px;background:color-mix(in srgb,var(--deep) 86%,transparent);box-shadow:0 0 0 1px #ffffff52,0 6px 18px #0004;view-transition-name:villages}
+header:has(#settings:not([hidden]))~#villages{z-index:21}
+#villages button{min-height:44px;margin:-3px 0;padding:0 17px;border-radius:999px;font-size:15px;font-weight:700;white-space:nowrap;color:#fff;background-clip:content-box;position:relative;isolation:isolate}
+#villages button:hover{translate:none}
+#villages [aria-pressed=true]{color:#fff}#villages [aria-pressed=true]:before{content:'';position:absolute;z-index:-1;inset:3px 0;border-radius:999px;background:#fff}
+#villages [aria-pressed=true]{color:var(--wine)}.eve #villages [aria-pressed=true]{color:#1a1a52}.eve #villages [aria-pressed=true]:before{background:var(--gold)}
+:is(.playing,.writing) #villages{display:none}
+@media(min-aspect-ratio:1/1){#villages{left:calc(var(--pad,3.5vw) + clamp(72px,6.2vw,112px) + 22px);translate:none;top:calc(clamp(14px,3vh,32px) + env(safe-area-inset-top) + 2px)}body:has(#villages:not([hidden])) header .countdown{display:none}}
+@media(max-height:600px) and (min-aspect-ratio:1/1){#villages{top:8px;left:calc(3.5vw + 66px)}#villages button{padding:0 12px;font-size:14px}}
+/* The way there from the last page of the Christmas village. */
+#newYear .button{min-height:44px;padding:0 18px;font-size:15px}
+@media(max-height:700px) and (max-aspect-ratio:1/1){#newYear:has(button){left:auto;right:14px;translate:none}}
+@media(max-height:700px) and (min-aspect-ratio:1/1){#newYear:has(button){bottom:10px;max-width:none}}
+@media(max-aspect-ratio:9/10) and (max-height:600px){body:has(#villages:not([hidden])) .tag{display:none}}
+/* On upright screens the title makes room for the switch. */
+@media(max-aspect-ratio:9/10){body:has(#villages:not([hidden])) #title{top:max(12%,calc(env(safe-area-inset-top) + 128px))}}
+@media(max-aspect-ratio:9/10) and (max-width:600px){body:has(#villages:not([hidden])) #title h1{font-size:min(15.5vw,8.8dvh)}body:has(#villages:not([hidden])) .tag{--tag-x:-23%;--string:7px;--tag-size:min(3.9vw,2dvh,20px)}body:has(#villages:not([hidden])) .tag b{padding:13px 10px 6px}}
+@media(max-aspect-ratio:9/10) and (max-height:780px){body:has(#villages:not([hidden])) #title{top:calc(env(safe-area-inset-top) + 127px)}body:has(#villages:not([hidden])) #title h1{font-size:min(14vw,7.2dvh)}}
+
+#eve{position:fixed;inset:0;z-index:8;overflow:hidden;background:#071034;color:var(--cream)}
+html:not(.eve) :is(#eve,#tally27){display:none}
+.eve :is(#journey,#santa,#travel,#snow,#wishes){visibility:hidden}.eve :is(#collection,#overview,#nightSwitch){display:none}
+:is(.writing,.playing) #eve{visibility:hidden}
+#nights{position:absolute;inset:0;overflow:hidden auto;scroll-snap-type:y mandatory;overscroll-behavior-y:none;scrollbar-width:none;outline:none}
+.night{position:relative;height:100%;scroll-snap-align:start;overflow:hidden;isolation:isolate}
+#shore{position:absolute;inset:0;background:var(--beach,none) 50% 60%/cover;transition:filter .6s,scale .9s}
+/* Veli Ground, where the tree and the Pappanji stand. */
+#ground{position:absolute;inset:0;background:#04103c var(--veli,none) 50% 100%/cover;opacity:0;transition:opacity .5s}#eve:is([data-at=mela],[data-at=pappanji]) #ground{opacity:1}
+#eveSky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+@media(max-aspect-ratio:9/10){#shore{background-image:var(--beach-tall,none);background-position:42% 100%}}
+#eve:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(#050b2ca6,transparent 26%,transparent 74%,#040823b8)}
+#eve[data-at=wheel] #shore,#eve[data-at=world] #shore,#eve[data-at=greet] #shore{filter:blur(7px) brightness(.62) saturate(1.1);scale:1.06}
+#nights,#eveNext,#eveOnward{z-index:1}
+.eve .button{background:var(--gold);color:#1b1a4e;border:0;box-shadow:0 7px 24px #ff9a3d3d;text-shadow:none!important}
+.eve .button:hover{background:#ffe2a6;box-shadow:0 7px 26px #ff9a3d66}.eve .button:active{box-shadow:0 2px 10px #ff9a3d3d}
+.eve .button.plain{background:#fff;box-shadow:none}
+.eve #home{min-height:44px;position:relative}#home .newLogo,.eve #home img:not(.newLogo){display:none}.eve body:not(.writing) #home .newLogo{display:block;filter:none}.eve body:not(.writing) #home:after{content:'';position:absolute;inset:0;background:url(assets/newyear/logo-lit.webp) 50%/contain no-repeat}
+@media(prefers-reduced-motion:no-preference){.eve #home:after{animation:lamps 2.6s ease-in-out infinite}}@keyframes lamps{50%{opacity:.45}}
+/* The countdown goes along on every page but the first, which has the large one. */
+.eve header .countdown{display:grid;margin-left:12px;padding-left:12px}.eve header .countdown b{font:700 1.06rem/1.2 var(--figure);font-variant-numeric:tabular-nums;white-space:nowrap}.eve:has(#eve[data-at=beach]) header .countdown{display:none}
+@media(max-width:374px){.eve header .countdown{display:none}}
+@media(max-width:480px){.eve header .countdown{margin-left:9px;padding-left:9px;font-size:.74rem}.eve header .countdown b{font-size:.95rem}}
+.eve :is(#settingsButton,#tally27){min-height:44px}
+.eve #bar{background:#0b1650db;border-color:#ffd27a66}.eve #settings{background:#0d194f}
+#tally27{gap:1px!important;font:700 1.16rem var(--figure)!important;letter-spacing:.02em}
+#tally27 svg{width:15px;height:15px;margin-left:5px;fill:none;stroke:#c9d2ff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}#bar #tally27 b{color:#8b96cf;font-weight:750}#bar #tally27 b.lit{color:#ffd98d;text-shadow:0 0 10px #ff9a3d}
+
+/* The beach: the title, the time that is left, open sky, the four figures, one button. */
+#beach{--top:4.6%;--T:min(5.4vw,8.6dvh)}
+#beach h1{position:absolute;left:50%;translate:-50% 0;top:var(--top);text-align:center;font:700 var(--T)/.96 var(--head);letter-spacing:-.015em;color:var(--cream);text-shadow:0 5px 26px #050b2c;pointer-events:none}
+#beach h1 span{color:var(--gold);text-shadow:0 2px 26px #050b2c}
+#until27{position:absolute;left:50%;top:calc(var(--top) + var(--T)*2.3 + clamp(10px,2.4dvh,26px));translate:-50% 0;display:grid;justify-items:center}
+#left{display:grid;grid-template-columns:repeat(4,1fr);width:max(min(64vw,40dvh,340px),min(72vw,232px));pointer-events:none;text-shadow:0 2px 16px #050b2c}
+#left i{display:grid;justify-items:center;font-style:normal}
+#left b{font:700 min(8.6vw,5dvh,43px)/1 var(--head);letter-spacing:-.015em;font-variant-numeric:tabular-nums;color:#fff}
+#left small{margin-top:2px;font-size:clamp(13px,1.5dvh,15px);font-weight:600;color:#e3e8ff}
+#board{grid-column:1/-1;width:100%;height:clamp(16px,2.2dvh,20px);margin-top:clamp(4px,.8dvh,8px);overflow:visible}#board path{fill:none;stroke:#f3d9a840}#board circle{fill:#8f7d63;opacity:.55}#board .on{fill:#ffd98d;opacity:1}#board .new{fill:#fff;stroke:#ffb347;stroke-width:4;stroke-opacity:.5}
+#toWorld{min-height:44px;gap:7px;padding:0 12px;white-space:nowrap;color:var(--cream);font-size:clamp(15px,1.1vw,17px);text-shadow:0 2px 10px #050b2c}#toWorld svg{width:20px;height:20px;color:var(--gold)}
+#arrived2027{margin:0;width:94vw;text-align:center;font:700 min(8.4vw,6.4dvh,58px)/1.1 var(--head);letter-spacing:-.015em;color:var(--gold);text-shadow:0 0 28px #ff9a3d80,0 2px 12px #050b2c;pointer-events:none}
+#figures{--f:min(15.8dvh,22.6vw);position:absolute;left:50%;bottom:calc(max(12px,2.6dvh) + env(safe-area-inset-bottom) + 84px);translate:-50% 0;display:flex;align-items:flex-end;gap:calc(var(--f)*.07)}
+#figures button{position:relative;flex-direction:column;gap:0;touch-action:manipulation}
+#figures .big27{display:block;height:calc(var(--f)*2.2);aspect-ratio:22.8/25.4;margin:0 calc(var(--f)*-.08)}
+/* The figures speak for themselves. Their names come with a pointer or the keyboard. */
+#figures span{position:absolute;top:100%;left:50%;translate:-50% 2px;padding:3px 9px;border-radius:99px;background:var(--gold);font-size:clamp(13px,1.75dvh,16px);font-weight:700;line-height:1.35;white-space:nowrap;color:#1b1a4e;opacity:0;transition:opacity .15s}
+@media(hover:hover){#figures button:hover span{opacity:1}}#figures button:focus-visible span{opacity:1}
+.tin{position:relative;display:block;height:calc(var(--f)*1.21);aspect-ratio:360/543;margin:0 calc(var(--f)*-.115)}
+.tin img{position:absolute;inset:0;width:100%;height:100%}.tin .on{opacity:0;transition:opacity .9s}.lit .tin .on{opacity:1}
+@media(prefers-reduced-motion:no-preference){.lit .tin .on{animation:buzz 5.3s linear infinite}#figures button:nth-child(3) .on{animation-delay:-2.1s}#figures button:nth-child(4) .on{animation-delay:-3.7s}}
+@keyframes buzz{0%,61%,64%,to{opacity:1}62%{opacity:.72}63%{opacity:.94}}
+@media(min-width:600px){#figures{--f:min(13.4dvh,22.6vw)}}
+@media(max-width:350px){#figures .big27{height:calc(var(--f)*1.64)}#figures button{min-width:46px}}
+@media(max-height:719px){#figures{--f:min(11.6dvh,22.6vw)}}
+@media(max-height:600px) and (max-aspect-ratio:1/1){#figures{--f:min(10dvh,22.6vw)}}
+/* A computer has the room: there the figures are the main thing on the beach. They fill what is left between the way to the world clock and the button. */
+@media(min-width:1000px) and (min-height:601px){#figures{--f:min(29dvh - 84px,15vw)}}
+
+#eveNext.start{left:50%;translate:-50% 0;bottom:calc(max(11px,2.6dvh - 1px) + env(safe-area-inset-bottom));white-space:nowrap}#eveNext.start:is(:hover,:active){translate:-50% 0}#eveNext.start .button{min-height:50px;padding:0 26px;font-size:clamp(17px,1.25vw,21px)}
+#eve .wayOn{text-shadow:0 2px 8px #050b2c}#eve .wayOn:not(:hover,:focus-visible) svg{color:var(--gold)}
+#eveNext.soon span:not(.button){background:linear-gradient(var(--gold),var(--gold)) 0 100%/100% 2px no-repeat;animation:soon var(--wait,2.6s) linear}
+
+/* Every page after the beach: a heading, one line, the game. */
+.tale{position:absolute;z-index:2;left:50%;translate:-50% 0;top:max(11.5%,calc(env(safe-area-inset-top) + 74px));width:min(1100px,94vw);text-align:center;pointer-events:none;text-shadow:0 2px 14px #050b2c}
+.tale h2{font-size:clamp(30px,min(5vw,7.6dvh),72px);color:var(--cream);text-wrap:balance}
+.tale p{margin:8px auto 0;max-width:42ch;font-size:clamp(16px,min(1.5vw,2.5dvh),22px);font-weight:600;line-height:1.32;text-wrap:balance}
+.tale .textBtn{pointer-events:auto;color:var(--cream)}
+.deeds{position:absolute;z-index:2;left:0;right:0;display:flex;justify-content:center;gap:12px;bottom:calc(3.4dvh + 84px + env(safe-area-inset-bottom));pointer-events:none}.deeds>*{pointer-events:auto}
+@media(max-aspect-ratio:9/10){
+ #beach{--top:calc(env(safe-area-inset-top) + 132px);--T:min(12.6vw,7dvh)}
+}
+@media(max-height:600px) and (min-aspect-ratio:1/1){
+ #beach{--top:19%;--T:12dvh}#beach h1{left:4vw;translate:none;text-align:left}
+ #until27{left:4vw;translate:none;justify-items:start}#arrived2027{width:auto;font-size:8dvh}
+ #figures{--f:min(27dvh,12vw);left:auto;right:4vw;translate:none;bottom:70px}#eveNext.start .button{min-height:44px}#eveNext.start{bottom:8px}
+ .tale{top:9px;width:52vw}.tale h2{font-size:clamp(20px,6.6dvh,30px)}.tale p{margin-top:2px;font-size:15px}.deeds{bottom:56px}
+}
+/* The tree */
+#rain{position:absolute;inset:0;width:100%;height:100%}#boughs{position:absolute;z-index:1;touch-action:none;border-radius:50% 50% 0 0/80% 80% 0 0}#boughs:hover,#boughs:active{translate:none}#boughs:disabled{opacity:1}
+
+
+/* The wheel is as high as the page allows. On wide screens it stands on the right, with the words beside it. */
+#ride{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}#ride:active{cursor:grabbing}
+/* The fireworks have their own sky. The places to choose from lie above the button. */
+#fireworks{background:#050a26}#theatre{position:absolute;inset:0;width:100%;height:100%}#fireworks>.tale{text-shadow:0 1px 4px #03061c,0 2px 18px #03061c}#fireworks>.deeds{display:flex;flex-direction:column;align-items:center;gap:12px}
+/* Ten seconds to go, or the hours until midnight there; and what is said when it is over. On a wide screen it stands in the open sky beside the towers. */
+#count27{position:absolute;z-index:2;left:50%;top:36%;translate:-50% -50%;display:grid;justify-items:center;gap:6px;pointer-events:none;color:#fff3d6;text-shadow:0 0 34px #ffb347b0,0 3px 14px #03061c}#count27[hidden]{display:none}
+#count27 b{font:700 clamp(110px,34vw,230px)/.9 var(--head);font-variant-numeric:tabular-nums}#count27 span{font-size:clamp(16px,1.5vw,21px);font-weight:650}#count27.real b{font-size:clamp(52px,14.5vw,104px)}
+#fireworks h2.joy{color:#ffd98d;text-shadow:0 0 26px #ff9a3dc0,0 2px 14px #03061c}@media(prefers-reduced-motion:no-preference){#fireworks h2.joy{animation:joy27 .9s cubic-bezier(.2,.9,.3,1.2)}}@keyframes joy27{from{transform:scale(.6);opacity:0}}
+#where{display:flex;gap:2px;padding:3px;border-radius:99px;background:#080d2acc;border:1px solid #ffffff2e}#where button{min-height:44px;padding:0 15px;border:0;border-radius:99px;background:none;color:#e6eaff;font:600 14px/1 Urbanist,sans-serif;white-space:nowrap;box-shadow:none}#where button:hover{background:#ffffff1a}#where [aria-pressed=true],#where [aria-pressed=true]:hover{background:#ffd884;color:#1d1440}
+@media(max-width:340px){#where button{padding:0 10px;font-size:13px}}
+@media(min-aspect-ratio:1/1){:is(#wheel,#fireworks)>.tale{left:7vw;translate:0 -50%;top:43%;width:34vw;text-align:left}:is(#wheel,#fireworks)>.tale p{margin-inline:0}:is(#wheel,#fireworks)>.deeds{left:7vw;right:auto;top:calc(43% + 13dvh);bottom:auto}#fireworks>.tale{top:auto;bottom:55%;translate:0 0}#fireworks>.deeds{top:calc(45% + 18px);align-items:flex-start}}
+@media(min-aspect-ratio:1/1){#count27{left:60%;top:26%}#count27 b{font-size:min(15vw,24dvh)}#count27.real b{font-size:min(6.6vw,13dvh)}}
+@media(max-height:600px) and (min-aspect-ratio:1/1){:is(#wheel,#fireworks)>.tale{top:41%}#wheel>.deeds{top:62%}#fireworks>.tale{top:auto;bottom:56%}#fireworks>.deeds{top:calc(44% + 12px)}}
+
+/* The world clock: the Earth, always turning, and a strip of small cards below it or all of them beside it. */
+#globe{--g:min(104vw,50dvh);position:absolute;left:50%;top:calc(50% - 4dvh);translate:-50% -50%;width:var(--g);height:var(--g);touch-action:pan-y;cursor:grab}#globe:active{cursor:grabbing}
+#globe canvas{width:100%;height:100%;opacity:0;transition:opacity .8s}#globe.drawn canvas{opacity:1}
+.pin{position:absolute;left:-15px;top:-15px;width:30px;height:30px;border-radius:50%;transition:opacity .3s}.pin:hover,.pin:active{translate:none}#globe:not(.drawn) .pin,.pin.far{opacity:0;pointer-events:none}
+.pin:after{content:'';width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #1b1a4e,0 0 10px #8fb4ff}.pin.new:after{background:var(--gold);box-shadow:0 0 0 2px #1b1a4e,0 0 12px 2px #ff9a3d}
+#cities{position:absolute;left:0;right:0;bottom:calc(3.4dvh + 66px + env(safe-area-inset-bottom));display:grid;grid-auto-flow:column;grid-auto-columns:106px;gap:8px;padding:4px 16px;overflow:auto hidden;scroll-snap-type:x proximity;scroll-padding:16px;scrollbar-width:none;overscroll-behavior-x:contain}
+.city{display:block;min-width:0;padding:4px 4px 8px;border-radius:16px;scroll-snap-align:start;background:#101d63e6;color:#dfe5ff;text-align:center;font:600 14px/1.25 Urbanist,sans-serif}.city:hover{translate:none;background:#1b2c84}.city:active{translate:none;scale:.97}
+.city img{width:100%;height:62px;border-radius:12px;object-fit:cover}.city b{display:block;margin-top:6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:700;color:#fff}.city span{font-variant-numeric:tabular-nums}.city.new span{color:var(--gold);font-weight:700}
+#eve:not([data-at=world]) .city img{visibility:hidden}
+/* Wide screens: the Earth, and all the places beside it. */
+@media(min-aspect-ratio:1/1) and (min-height:601px){
+ #globe{--g:min(72dvh,43vw);left:4.5vw;top:54%;translate:0 -50%}
+ #world>.tale{left:auto;right:5vw;translate:none;width:46vw;text-align:left}#world>.tale p{margin-inline:0}
+ #cities{left:auto;right:5vw;width:46vw;bottom:calc(3.4dvh + 78px);grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(5,1fr);gap:8px;padding:0;overflow:visible}
+ .city{font-size:clamp(13px,1.02vw,16px)}.city img{height:clamp(24px,calc(24dvh - 128px),92px)}
+}
+@media(min-aspect-ratio:1/1) and (min-height:701px) and (max-width:1180px){#cities{grid-template-columns:repeat(4,1fr)}.city img{height:clamp(24px,calc(19.3dvh - 114px),80px)}}
+/* A phone on its side: two rows of cards beside the Earth. */
+@media(max-height:600px) and (min-aspect-ratio:1/1){#globe{--g:min(84dvh,40vw);left:3vw;top:55%;translate:0 -50%}#world>.tale{width:44vw;right:auto;left:47vw;top:56px;translate:none;text-align:left}#world>.tale h2{display:none}#cities{left:45vw;right:0;top:92px;bottom:auto;grid-template-rows:1fr 1fr;grid-auto-columns:98px;padding:4px 4vw 4px 2vw}.city{padding-bottom:5px;font-size:13px}.city img{height:min(48px,13dvh)}.city b{margin-top:3px}}
+/* A place, opened: a pencil sketch that becomes the photo, its time by the second, its special. */
+#pop.cityView{width:min(94vw,440px);background:#101a58;color:#e4e9ff}#pop.cityView #modal{position:relative;padding:0 20px 20px}#pop.cityView .close{position:absolute;right:10px;top:10px;margin:0;background:#0b1346cc;color:#fff}
+.view{display:block;position:relative;margin:0 -20px;height:min(75vw,42dvh,352px);overflow:hidden;background:#faf5e8 var(--sketch) 50%/cover}#modal .view img{position:absolute;inset:0;width:100%;height:100%;margin:0;border-radius:0;object-fit:cover}
+@media(prefers-reduced-motion:no-preference){.view img{animation:reveal 1s cubic-bezier(.5,0,.2,1) .55s backwards}}
+@keyframes reveal{from{clip-path:inset(0 0 100% 0)}}
+#pop.cityView .turn{position:absolute;top:min(37.5vw,21dvh,176px);translate:0 -50%;width:46px;height:46px;border-radius:50%;background:#0b1346b8;color:#fff}#pop.cityView .turn:hover{background:#0b1346}#backPlace{left:10px;rotate:180deg}#onPlace{right:10px}.turn svg{width:24px;height:24px;margin:auto;display:block;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#pop.cityView #modal h2{margin:14px 0 0;color:#fff;font-size:1.75rem;line-height:1.12}#pop.cityView h2 small{margin-left:9px;font:600 1rem Urbanist,sans-serif;letter-spacing:0;color:#c9d2ff;white-space:nowrap}
+#pop.cityView #modal p{margin:4px auto 0;font-weight:600;line-height:1.35;text-wrap:balance}#pop.cityView .now b{display:block;font:700 2.3rem/1.15 var(--head);letter-spacing:-.02em;color:#fff;font-variant-numeric:tabular-nums}#pop.cityView #modal #placeThen{color:var(--gold);font-weight:700}#pop.cityView #modal .special{margin:10px auto 14px;font-weight:500;color:#eef1ff}#pop.cityView #live{--btn:#ffd884;--btn-hover:#ffe3a6;--btn-ink:#1d1440}#pop.cityView #modal .small{margin-top:8px;font-size:.88rem;color:#c9d2ff}
+@media(max-height:620px) and (max-aspect-ratio:9/10){.view{height:33dvh}#pop.cityView .turn{top:16.5dvh}#pop.cityView #modal h2{margin-top:9px;font-size:1.5rem}#pop.cityView .now b{font-size:1.85rem}#pop.cityView #modal .special{margin:6px auto 10px}}
+/* On wide screens the picture stands beside the words. */
+@media(min-aspect-ratio:1/1){#pop.cityView{width:min(92vw,980px,150dvh)}#pop.cityView #modal{display:grid;grid-template:1fr auto auto auto auto 1fr/55% 1fr;column-gap:clamp(18px,3vw,38px);align-items:center;padding:0 clamp(18px,3vw,38px) 0 0;text-align:left}
+ .view{grid-area:1/1/7/2;margin:0;height:100%;min-height:min(460px,86dvh)}#pop.cityView #modal p,#pop.cityView #modal .special{margin-inline:0}#pop.cityView #modal>:is(h2,p,a){grid-column:2}#pop.cityView #modal h2{align-self:end;margin:26px 46px 0 0}#pop.cityView .now{margin-right:46px}#pop.cityView #modal>p{max-width:36ch}#pop.cityView h2 small{display:block;margin:4px 0 0}#pop.cityView #live{justify-self:start}#pop.cityView #modal .small{align-self:start;margin-bottom:26px}#pop.cityView .turn{top:50%}#onPlace{right:calc(45% + min(3.3vw,42px) + 10px)}}
+@media(max-height:600px) and (min-aspect-ratio:1/1){#pop.cityView #modal h2{margin-top:9px;font-size:1.35rem}#pop.cityView .close{top:6px;right:6px}#pop.cityView h2 small{display:inline;margin-left:8px;font-size:.92rem}#pop.cityView .now b{font-size:1.7rem}#pop.cityView #modal .special{margin:5px 0 9px;font-size:.95rem}#pop.cityView #modal .small{margin:3px 0 6px;line-height:1.2}}
+
+/* The Pappanji */
+#effigy{position:absolute;inset:0;width:100%;height:100%}#straw{position:absolute;z-index:1;border-radius:20px;touch-action:manipulation}#straw:is(:hover,:active){translate:none}
+#pappanji:before{content:'';position:absolute;inset:0;background:linear-gradient(transparent 30%,#0a0a2c8c 60%,#070a24e0)}
+#slips,#ideas{position:absolute;z-index:2;left:50%;translate:-50% 0;bottom:calc(3.4dvh + 146px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:8px;width:min(620px,94vw)}#ideas{flex-wrap:wrap}
+#slips[hidden],#ideas[hidden]{display:none}
+#slips button,#ideas button{min-height:44px;padding:0 14px;border-radius:99px;font-size:15px;font-weight:650;background:#14206be8;color:#fff;box-shadow:inset 0 0 0 1.5px #8fa0f0}
+#slips button:hover,#ideas button:hover{background:#22319a}
+/* Notes: some to choose from in one row that can be pushed sideways, and a field for one's own. */
+#slips{flex-direction:column;align-items:center;width:100%}
+#slips .ideas{display:flex;gap:8px;max-width:100%;padding:8px 16px 4px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;scroll-snap-type:x proximity}#slips .ideas::-webkit-scrollbar{display:none}#slips .ideas button{position:relative;flex:none;scroll-snap-align:center;white-space:nowrap}
+#slips [aria-pressed=true]{background:#fff3c4;color:#2b1a3a;box-shadow:none}#slips [aria-pressed=true]:before{content:'✓';position:absolute;right:-3px;top:-6px;width:20px;height:20px;border-radius:50%;background:#c8372d;color:#fff;font:800 12px/20px Urbanist,sans-serif}#slips [aria-pressed=true]:hover{background:#ffe9a0}
+#slips .write{display:flex;width:min(360px,calc(100% - 32px));padding:4px;border-radius:99px;background:#fff3c4;box-shadow:0 6px 18px #0206226b}#slips .write:focus-within{outline:3px solid #fff;outline-offset:2px}
+#own{flex:1;min-width:0;min-height:44px;padding:0 6px 0 16px;border:0;outline:0;background:none;color:#2b1a3a;font-size:16px;font-weight:650}#own::placeholder{color:#6a5472;opacity:1}#slips #pin{flex:none;background:#2b1a6b;box-shadow:none;padding:0 18px}#slips #pin:hover{background:#40299a}
+
+@media(min-aspect-ratio:1/1) and (min-height:601px){#pappanji .tale{left:7vw;top:auto;bottom:59%;translate:0 0;width:35vw;text-align:left}#pappanji .tale p{margin-inline:0}#slips{left:7vw;translate:0 0;top:calc(41% + 12px);bottom:auto;width:min(35vw,460px);align-items:flex-start}#slips .ideas{flex-wrap:wrap;max-height:120px;overflow:auto;margin:0 -8px;padding:8px}#slips .write{width:100%}#pappanji .deeds{left:7vw;right:auto;translate:0 0;top:calc(41% + 212px);bottom:auto}}
+
+/* The lantern */
+#lamp{--w:min(80vw,40dvh,400px);position:absolute;z-index:1;left:50%;top:46%;translate:-50% -50%;width:var(--w);aspect-ratio:840/950;background:url(assets/newyear/lantern.webp) 50%/contain no-repeat;filter:drop-shadow(0 18px 30px #04062390)}
+#lamp:before{content:'';position:absolute;inset:0;background:url(assets/newyear/lantern-lit.webp) 50%/contain no-repeat;opacity:.42;transition:opacity .9s .25s;pointer-events:none}#lamp.burning:before{opacity:1}
+#lamp[hidden]{display:none}
+#vow{position:absolute;inset:27% 17% 28%;width:66%;border:0;background:none;resize:none;text-align:center;font:700 clamp(18px,2.9dvh,25px)/1.24 Yomogi,cursive;color:#2c0f04;padding:6px 4px;border-radius:10px;outline-offset:0}
+#vow::placeholder{color:#4a2413;opacity:1}
+#lamp:after{content:'';position:absolute;left:50%;bottom:3%;width:17%;height:17%;translate:-50% 0;border-radius:50% 50% 40% 40%/70% 70% 30% 30%;background:radial-gradient(60% 70% at 50% 74%,#fffdf0 0 20%,#ffd55e 48%,#ff8a2a00 74%);opacity:0;scale:.2;transform-origin:50% 100%;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ #lamp.burning{animation:liftoff 2.3s cubic-bezier(.5,0,.7,.4) forwards}#lamp.burning:after{animation:flamecatch .7s ease-out forwards}
+}
+@keyframes flamecatch{to{opacity:1;scale:1}}
+@keyframes liftoff{0%{filter:drop-shadow(0 18px 30px #04062390)}26%{transform:none;filter:brightness(1.18) drop-shadow(0 0 40px #ff9a3dd0)}40%{transform:translateY(-1%) rotate(1.4deg)}100%{transform:translateY(-62dvh) scale(.2) rotate(-3deg);filter:brightness(1.2) drop-shadow(0 0 50px #ff9a3d)}}
+#remind{position:absolute;z-index:2;left:50%;top:50%;translate:-50% -44%;width:min(400px,90vw);display:grid;gap:11px;padding:20px 18px 12px;border-radius:22px;background:#0d1a57f2;box-shadow:0 14px 40px #040823b0}
+#remind[hidden]{display:none}
+.pick{display:grid;gap:5px;font-weight:700;font-size:15px}.pick select{min-width:0;width:100%;min-height:46px;padding:0 12px;border:0;border-radius:12px;background:#fff;color:#14204f;font:600 16px Urbanist,sans-serif}
+#remind fieldset{border:0;margin:0 0 4px;padding:0;display:flex;gap:6px}#remind legend{margin:0 auto 9px;padding:0;font-size:1.05rem;font-weight:700}
+#remind fieldset label{position:relative;flex:1;display:grid;place-items:center;min-height:46px;border-radius:12px;font-size:15px;font-weight:650;box-shadow:inset 0 0 0 1.5px #8fa0f0;cursor:pointer}
+#remind input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}#remind fieldset label:has(:checked){background:#fff3c4;color:#2b1a3a;box-shadow:none}#remind fieldset label:has(:focus-visible){outline:3px solid #fff;outline-offset:2px}
+#remind .button{width:100%;min-height:50px;font-size:16px}#remind .textBtn{color:var(--cream);justify-self:center}
+
+/* The card */
+
+
+@media(min-aspect-ratio:1/1){#ideas{width:min(860px,80vw)}#lamp{--w:min(37dvh,400px);top:45.5%}}
+@media(max-height:600px) and (min-aspect-ratio:1/1){
+ #slips,#ideas{left:3vw;translate:none;width:31vw;bottom:auto;top:27%;justify-content:flex-start}#slips button,#ideas button{font-size:14px;padding:0 11px}#slips .ideas{flex-wrap:wrap;overflow:auto;max-height:42dvh;padding-inline:4px}#slips .write{width:100%}
+ #pappanji .deeds,#promise .deeds{left:auto;right:4vw;bottom:42%}#promise .deeds{flex-direction:column;align-items:center;gap:4px;bottom:34%}
+ #lamp{--w:52dvh;top:54%}#remind{left:42%;top:56%;width:min(540px,58vw);grid-template-columns:1fr 1fr;gap:7px;padding:10px 14px 4px}#remind :is(fieldset,.textBtn),.pick{grid-column:1/-1}#remind legend{margin-bottom:4px}
+}
+/* A phone with the bars of its browser on the screen. */
+@media(max-aspect-ratio:9/10) and (max-height:720px){
+ #lamp{--w:31dvh;top:41.5%}
+ #slips .ideas button{font-size:14.5px;padding:0 12px}
+}
+@media(max-aspect-ratio:9/10) and (max-height:600px){#lamp{--w:26dvh;top:39.5%}#vow{font-size:16px;inset:22% 14% 26%;width:72%}#ideas button:nth-child(n+3){display:none}#globe{--g:min(88vw,42dvh)}#cities{grid-auto-columns:92px}.city{font-size:13px;padding-bottom:5px}.city img{height:44px}.city b{margin-top:3px}}
+
+/* The last page: a calendar, a recap video and a card, standing side by side; on an upright phone one above the other. */
+#keeps{position:absolute;left:50%;top:53%;translate:-50% -50%;display:flex;gap:clamp(20px,3.4vw,54px);align-items:flex-start}
+#keeps button{--h:min(42dvh,25vw,400px);flex-direction:column;gap:clamp(12px,2dvh,20px);width:calc(var(--h)*.8 + 10px);padding:0;color:var(--cream);text-align:center;border-radius:14px}
+#keeps i{position:relative;display:block;height:var(--h);aspect-ratio:4/5;rotate:-2.5deg;transition:rotate .25s,translate .25s}#keeps button:nth-child(2) i{rotate:1.5deg}#keeps button:nth-child(3) i{rotate:-1deg}
+#keeps :is(img,canvas){width:100%;height:100%;object-fit:cover;border-radius:10px;box-shadow:0 18px 38px #02041ab8,0 0 0 1px #ffffff1f}
+#keeps span{position:relative;display:grid;gap:3px}#keeps b{font:700 clamp(18px,1.6vw,25px)/1.15 var(--head);letter-spacing:-.015em;text-wrap:balance}#keeps small{font-size:clamp(14.5px,1.05vw,17px);font-weight:600;line-height:1.3;color:#d9e0ff;text-wrap:balance}
+#keeps .locked small{color:var(--gold)}
+@media(hover:hover){#keeps button:hover i{rotate:0deg;translate:0 -6px}}#keeps button:active i{translate:0 2px}#keeps button:hover{translate:none}#keeps [aria-busy]{opacity:.7}
+@media(max-aspect-ratio:9/10){#keeps{flex-direction:column;gap:clamp(10px,2.2dvh,30px);width:min(88vw,520px);top:calc(50% + 24px)}#keeps button{--h:min(17.4dvh,240px);flex-direction:row;justify-content:flex-start;gap:18px;width:100%;text-align:left}#keeps i{flex:none}#keeps span{gap:4px}#keeps b{font-size:clamp(20px,3vw,28px)}}
+@media(max-aspect-ratio:9/10) and (max-height:600px){#keeps{top:calc(50% + 42px);gap:9px}#keeps button{--h:16dvh}}
+@media(max-width:740px) and (max-height:600px) and (min-aspect-ratio:1/1){.tale{left:53%;width:43vw}.tale h2{font-size:clamp(17px,3vw,24px)}.tale p{font-size:13.5px}}
+@media(max-height:600px) and (min-aspect-ratio:1/1){#keeps{top:56%}#keeps button{--h:46dvh}#keeps b{font-size:16px;white-space:nowrap}#keeps button{align-items:center}#keeps button:not(.locked) small{display:none}#keeps small{font-size:13.5px}}
+
+/* The makers of the calendar and the recap video, on the page of the card maker. */
+.desk{display:none}#make:not([data-desk=card])>:not(.desk){display:none}#make[data-desk=calendarDesk] #calendarDesk,#make[data-desk=recapDesk] #recapDesk{display:block}
+.desk>h2:focus{outline:0}.desk>p{margin:8px auto 0;max-width:44ch;text-wrap:balance}.desk .maker{margin-top:28px;align-items:start}
+.calLeaf{rotate:none}.calLeaf canvas{border-radius:4px;aspect-ratio:210/297;touch-action:pan-y;cursor:grab}
+.turn{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:12px}.turn b{min-width:0;flex:1;text-align:center;font:700 1.2rem/1.2 var(--head)}.turn button{flex:none;width:46px;height:46px;border-radius:50%;border:1px solid #ffffff70;background:#ffffff14}.turn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.desk input[type=file]{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}.desk label:has([type=file]){position:relative;cursor:pointer}.desk label:has([type=file]:focus-visible){outline:3px solid var(--gold,#ffd27a);outline-offset:3px}
+.fileLink{display:flex;justify-content:center;align-items:center;min-height:44px;text-align:center;text-decoration:underline;text-underline-offset:4px}
+.looks{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;border:0}.inHand{font:400 34px/1 "Mr De Haviland",cursive}.inBrush{font:400 21px/1 "Caveat Brush",cursive}.inElegant{font:400 20px/1 "Bodoni Moda Italic",serif}.inModern{font:400 14px/1 Urbanist,sans-serif;letter-spacing:.2em;text-transform:uppercase}.inDeco{font:400 18px/1 Limelight,serif}
+.looks legend{padding:0;margin-bottom:6px;font-weight:600}.looks label{position:relative;display:block}.looks input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.looks span{display:grid;place-items:center;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid #ffffff80}.looks input:checked+span{background:var(--gold,#ffd27a);border-color:transparent;color:#17184f}.looks input:focus-visible+span{outline:3px solid #fff;outline-offset:2px}
+.ownPics{display:grid;gap:6px;justify-items:start}.ownPics small{font-size:.92rem;opacity:.9}.desk .button.plain{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;font-size:1rem}
+.desk details{border-block:1px solid #ffffff33}.desk details>label{margin-bottom:14px}.desk summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;font-weight:600;cursor:pointer;list-style:none}.desk summary::-webkit-details-marker{display:none}.desk summary:after{content:'+';font-size:1.5rem;font-weight:500}.desk [open] summary:after{content:'–'}
+#calDayForm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px;padding-bottom:14px}#calDayForm .button{grid-column:1/-1;justify-self:start}.desk input[type=date]{min-height:48px;color-scheme:dark}
+#calDays{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:2px}#calDays li{display:flex;align-items:center;justify-content:space-between;gap:10px}#calDays button{width:44px;height:44px;font-size:1.4rem}
+.desk #calNote:empty{display:none}.desk [role=status]{margin:0;text-align:center;font-weight:600}.desk .small{margin:0;text-align:center}
+@media(min-width:701px){.desk .calLeaf canvas{display:block;margin:auto;width:min(100%,max(190px,(100dvh - 340px)*.707))}.desk .reel{width:min(100%,max(180px,(100dvh - 250px)*.5625));margin-inline:auto}.desk .reel canvas{width:100%}}
+@media(max-width:700px){.desk .preview{width:min(64vw,270px)}.fileLink{white-space:nowrap}}
+.reel canvas{aspect-ratio:9/16;cursor:auto}.reel{position:relative}#recapPlay{position:absolute;inset:0;display:grid;place-items:end center;padding-bottom:9%;border-radius:6px}#recapPlay svg{width:74px;height:74px;padding:19px;border-radius:50%;background:#0a1240c4;fill:#fff8e8;transition:opacity .2s,scale .2s}#recapPlay .halt,#recapPlay.on .go{display:none}#recapPlay.on .halt{display:block}#recapPlay.on svg{opacity:0}#recapPlay:is(:hover,:focus-visible) svg{opacity:1;scale:1.05}#recapPlay:hover{translate:none}
+#recapPics{list-style:none;margin:6px 0 0;padding:0;width:100%;display:grid;gap:8px}#recapPics li{display:grid;grid-template-columns:48px minmax(0,1fr) 44px 44px;align-items:center;gap:6px}#recapPics canvas,#recapPics video{width:48px;height:60px;border-radius:6px;object-fit:cover;pointer-events:none}#recapPics input{margin:0;min-height:46px}#recapPics li label{grid-column:2/-1;display:flex;align-items:center;gap:12px;margin:0;white-space:nowrap}#recapPics [type=range]{flex:1;min-width:0;min-height:44px;padding:0;accent-color:#ffd27a}#recapPics button{width:44px;height:44px;font-size:1.4rem}#recapPics button:disabled{opacity:.3}#recapPics svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#recapBar{width:100%;height:8px;accent-color:var(--gold,#ffd27a)}.desk #recapNote:empty{display:none}
+#pop.recapDone video{display:block;width:auto;max-width:100%;height:min(56dvh,560px);aspect-ratio:9/16;margin:14px auto;border-radius:12px;background:#0a1240}
+/* The list of all places, opened from 2027 in the bar. */
+#pop.places{width:min(92vw,400px);background:#101a58;color:#e4e9ff}#pop.places .close{color:#fff}#pop.places #modal{padding:22px 14px 16px}#pop.places #modal h2{margin:0 0 8px;color:#fff;font-size:1.75rem}
+.list27{display:grid;gap:2px;text-align:left}.list27 button{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:46px;padding:0 16px;border-radius:12px;font:650 1.06rem/1.2 Urbanist,sans-serif;color:inherit;text-align:left}
+.list27 button:is(:hover,:active){translate:none;background:#22309040}.list27 [aria-current]{background:#26349a!important;color:#fff}
+.list27 b{font:700 1.5rem/1 var(--figure);color:#6f7cc4}.list27 b.lit{color:#ffd98d;text-shadow:0 0 12px #ff9a3d}
+@media(max-height:600px){#pop.places #modal{padding-top:14px}#pop.places #modal h2{font-size:1.4rem;margin-bottom:4px}.list27 button{min-height:44px}
+ @media(min-width:600px){#pop.places{width:min(92vw,680px)}.list27{grid:repeat(5,auto)/1fr 1fr;grid-auto-flow:column}}}
+/* The New Year card as a letter, see letter.js. The stage and everything on it is measured by its width, --w. */
+#pop.mail{--w:min(92vw,430px,(92dvh - 194px)*.68);width:min(92vw,max(var(--w),340px));background:linear-gradient(#050a2c,#111e63 58%,#0a1240 92%);color:#fff;overflow:hidden auto}#pop.mail #modal{padding:0 0 14px}
+#pop.mail .close{position:absolute;right:10px;top:10px;margin:0;background:#0b1346b8;color:#fff}
+.post27{position:relative;width:var(--w);height:calc(var(--w)/.68);margin:0 auto;overflow:hidden;isolation:isolate}
+.post27::after{content:"";position:absolute;z-index:-1;left:12%;right:12%;bottom:1.5%;height:7%;border-radius:50%;background:radial-gradient(closest-side,#01041bd9,#01041b00)}
+.post27>*{position:absolute}.post27 img,.post27 canvas{display:block}.post27 .lights{inset:0;width:100%;height:100%;z-index:-1;-webkit-mask:linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000);mask:linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000)}
+#modal .post27 img{width:100%;margin:0;pointer-events:none}#modal .post27 .box{left:50%;bottom:4%;width:auto;height:79%;max-width:none;translate:-50%}
+.post27:not([data-step=box],[data-step=out]) .lights{z-index:1}.post27 .glow{inset:0;z-index:-2;background:radial-gradient(50% 30% at 50% 66%,#4262e0 0,#4262e066 50%,#4262e000 100%)}
+.post27 .env{left:8%;top:32.2%;width:84%;aspect-ratio:900/560;visibility:hidden;z-index:2;filter:drop-shadow(0 calc(var(--w)*.03) calc(var(--w)*.04) #01041b8c)}
+.post27 .back>*{position:absolute;left:0;top:0;width:100%}#modal .post27 .back .open{top:auto;bottom:99.6%;transform-origin:50% 100%;visibility:hidden}#modal .post27 .back .flap{transform-origin:50% 0}
+.post27 .front img{position:absolute;inset:0}#modal .post27 .address{position:absolute;left:9%;right:37%;top:30%;margin:0;color:#17235f;text-align:left;font:400 calc(var(--w)*.045)/1.15 "Caveat Brush",Yomogi,cursive}
+.address>*{display:block}.address b{font-weight:400;font-size:calc(var(--w)*.088);line-height:1.05;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.address small{font-size:calc(var(--w)*.05);margin-top:calc(var(--w)*.012);color:#8a5410}
+.post27 .back .seal{left:50%;top:60%;width:19%;aspect-ratio:1;translate:-50% -50%;filter:drop-shadow(0 calc(var(--w)*.008) calc(var(--w)*.012) #3a1f0499)}.post27 .half0{clip-path:polygon(0 0,56% 0,44% 24%,57% 46%,42% 70%,53% 100%,0 100%)}.post27 .half1{clip-path:polygon(56% 0,44% 24%,57% 46%,42% 70%,53% 100%,100% 100%,100% 0)}
+#pop.mail #revealArt{left:-2.38%;top:-55.2%;width:104.76%;height:auto;aspect-ratio:4/5;visibility:hidden;transform-origin:50% 0;border-radius:calc(var(--w)*.012);box-shadow:0 calc(var(--w)*.03) calc(var(--w)*.09) #01041bb3}
+#modal #letter{inset:0;width:100%;height:100%;display:flex;align-items:flex-end;justify-content:center;padding:0 0 6%;border-radius:0;z-index:5}
+#letter span{padding:12px 22px;border-radius:99px;background:var(--gold,#ffd27a);color:#17184f;font:700 1.02rem/1.2 Urbanist,sans-serif;box-shadow:0 6px 20px #01041b80;transition:opacity .2s}.post27:not([data-step=box],[data-step=seal]) #letter span{opacity:0}
+#letter:focus-visible{outline:0}#letter:focus-visible span{outline:3px solid #fff;outline-offset:3px}
+#pop.mail #modal .revealNote{margin:14px 18px 8px;color:#e4e9ff;font-size:1.05rem;font-weight:600;text-wrap:balance}#pop.mail .actions{padding:0 12px;gap:4px 12px}#pop.mail .actions .textBtn{color:#fff;margin:0}#pop.mail #modal .button{background:var(--gold,#ffd27a);color:#17184f}
+@media(prefers-reduced-motion:no-preference){.post27[data-step=box] .box{animation:nod 4.2s 1.2s infinite}.post27[data-step=out] .box{animation:post .32s}.post27[data-step=seal] .seal{animation:press 1.9s .5s infinite}}
+@keyframes nod{0%,16%,to{transform:none}4%{transform:rotate(-1.1deg)}8%{transform:rotate(1deg)}12%{transform:rotate(-.5deg)}}@keyframes post{40%{transform:scale(1.025,.975)}}@keyframes press{30%{transform:scale(1.07)}60%{transform:none}}
+@media(max-height:560px) and (min-aspect-ratio:1/1){#pop.mail{--w:calc(92dvh*.68);width:max-content}#pop.mail #modal{display:grid;grid-template:1fr auto auto 1fr/auto minmax(210px,300px);padding:0}.post27{grid-area:1/1/5/2}#pop.mail #modal .revealNote{grid-area:2/2;margin:0 18px 12px}#pop.mail .actions{grid-area:3/2;flex-direction:column}}
+/* The pictures of the card in the card maker. */
+.scenes{border:0;padding:0;margin:0 0 4px;min-width:0}.scenes:not([hidden]){display:grid;grid-template-columns:repeat(6,minmax(0,56px));gap:7px}.scenes legend{padding:0;margin-bottom:8px;font-weight:600}
+.scenes label{position:relative;margin:0;display:block;aspect-ratio:1}.scenes input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.scenes i{display:block;height:100%;border-radius:10px;background:url(assets/newyear/letter/all.webp) calc(var(--n)*20%) 0/600% 100%;box-shadow:0 0 0 1px #ffffff3d}
+.scenes input:checked+i{outline:3px solid var(--gold,#ffd27a);outline-offset:2px}.scenes input:focus-visible+i{outline:3px solid #fff;outline-offset:3px}

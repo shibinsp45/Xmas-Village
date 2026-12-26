@@ -102,7 +102,7 @@ const carol=(()=>{
  // Less motion: one quiet picture of it.
  function still(){if(here())paint(2600)}
  if(reduced)addEventListener('resize',still);
- picks.forEach(p=>p.onclick=()=>{if(musicName===p.dataset.carol)track.currentTime=0;playMusic(p.dataset.carol);stopped=true;begin()});
+ picks.forEach(p=>p.onclick=()=>{playMusic(p.dataset.carol,musicName===p.dataset.carol);stopped=true;begin()});
  // A carol is over. A friend who came with a card goes on to the village square; everyone else is asked to the cake and wine, unless they have had them. True if the visit goes on elsewhere.
  function over(){
   if(guest&&!pop.open&&settings.hidden){stopped=guest=false;travel(0);return true}

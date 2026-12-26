@@ -3,28 +3,38 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Christmas Village · A SoulX Christmas</title>
 <meta name="theme-color" content="#061639"><meta name="description" content="Explore Christmas Village with Santa. Fly the sleigh, decorate a tree and send a wish to a friend.">
-<meta property="og:title" content="Christmas Village · SoulX"><meta property="og:description" content="A sleigh ride, a Christmas tree and a wish for a friend.">
-<meta property="og:image" content="https://soulxvillage.vercel.app/assets/social.jpg">
+<meta property="og:title" content="Christmas Village · SoulX"><meta property="og:description" content="Send a friend a card to scratch, sing a carol and ride with Santa.">
+<meta property="og:image" content="https://soulxvillage.vercel.app/assets/scratch.jpg">
 <meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A snowy Christmas village with a lit tree"><meta name="twitter:image" content="https://soulxvillage.vercel.app/assets/social.jpg"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="referrer" content="no-referrer">
+<meta property="og:image:alt" content="A gold scratch card"><meta name="twitter:image" content="https://soulxvillage.vercel.app/assets/scratch.jpg"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="referrer" content="no-referrer">
 <link rel="icon" href="assets/logo.webp"><script>
 // Christmas, 25 to 31 December by the visitor's own calendar, has its own look: xmas.css, xmas.js and the pictures in assets/xmas.
 const festive=()=>{const t=new Date();return t.getMonth()===11&&t.getDate()>=25},xmas=festive();
-const art=name=>'assets/'+(xmas&&/^(square|night|forest|market|rooms|hills)/.test(name)?'xmas/':'')+name+'.webp';
-if(xmas){document.documentElement.classList.add('xmas');document.querySelector('meta[name=theme-color]').content='#38040a'}
+// From 25 December to 6 January there are two villages, with a switch between them on the landing page, see newyear.js. ?newyear opens the New Year village on any day.
+// The choice is kept. From 31 December the New Year village comes first, and only a choice made since then counts.
+const asked=/[?&]newyear\b/.test(location.search),twoVillages=()=>{const t=new Date(),m=t.getMonth(),d=t.getDate();return asked||m===11&&d>=25||m===0&&d<7};
+const villageKey=()=>{const t=new Date();return t.getMonth()===0||t.getDate()===31?'villageLate':'village'};
+let eve=asked||(()=>{
+ // A card on its way in opens in the village it came from.
+ if(!twoVillages()||/[?&](?!utm_|fbclid|igshid)\w/.test(location.search)||location.hash.length>1)return false;
+ let chosen;try{chosen=JSON.parse(localStorage.getItem('soulx26-'+villageKey()))}catch{}
+ return chosen?chosen==='newyear':villageKey()==='villageLate'
+})();
+const art=name=>'assets/'+(/^beach/.test(name)?'newyear/':xmas&&/^(square|night|forest|market|rooms|hills)/.test(name)?'xmas/':'')+name+'.webp';
+function dress(){const l=document.documentElement.classList;l.toggle('eve',eve);l.toggle('xmas',xmas&&!eve);document.querySelector('meta[name=theme-color]').content=eve?'#0a1546':xmas?'#38040a':'#061639'}dress();
 // Day or night: the visitor's own choice, or their clock until they choose. This runs first so only one picture is loaded.
 function villageTime(){
  let chosen;try{chosen=JSON.parse(localStorage.getItem('soulx26-sky'))}catch{}
  const hour=new Date().getHours();return ['day','night'].includes(chosen)?chosen:hour>=6&&hour<18?'day':'night'
 }
 // The square has a wide picture and a tall one for upright screens, each by night and by day.
-const upright=matchMedia('(max-aspect-ratio:9/10)'),squarePicture=time=>'square'+(upright.matches?'-tall':'')+(time==='day'?'-day':'');
-(time=>{const root=document.documentElement,link=document.createElement('link'),name=squarePicture(time);root.dataset.time=time;link.rel='preload';link.as='image';link.fetchPriority='high';link.href=art(name);link.onerror=()=>root.dataset.lost=name;document.head.append(link);root.style.setProperty('--'+name,'url("'+link.href+'")')})(villageTime())
+const upright=matchMedia('(max-aspect-ratio:9/10)'),squarePicture=time=>'square'+(upright.matches?'-tall':'')+(time==='day'?'-day':''),beachPicture=()=>'beach'+(upright.matches?'-tall':'');
+(time=>{const root=document.documentElement,link=document.createElement('link'),name=eve?beachPicture():squarePicture(time);root.dataset.time=time;link.rel='preload';link.as='image';link.fetchPriority='high';link.href=art(name);link.onerror=()=>root.dataset.lost=name;document.head.append(link);root.style.setProperty('--'+name,'url("'+link.href+'")')})(villageTime())
 // A picture lost on the way is asked for again, up to three times.
 document.addEventListener('error',e=>{const i=e.target,n=+i.dataset?.again||0;if(i.tagName!=='IMG'||n>2)return;i.dataset.again=n+1;setTimeout(()=>i.src=i.getAttribute('src').split('?')[0]+'?'+(n+1),700*(n+1))},true)
-</script><link rel="preload" href="assets/sleigh.webp" as="image">
-<link rel="preload" href="assets/waterfall.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fraunces.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="trail.css"><link rel="stylesheet" href="tree.css"><link rel="stylesheet" href="bar.css"><link rel="stylesheet" href="winter.css"><link rel="stylesheet" href="rounds.css"><link rel="stylesheet" href="xmas.css"><script defer src="games.js"></script><script defer src="trail.js"></script><script defer src="carol.js"></script><script defer src="feast.js"></script><script defer src="cards.js"></script><script defer src="tree.js"></script><script defer src="rounds.js"></script><script defer src="xmas.js"></script><script defer src="newyear.js"></script><script defer src="village.js"></script><script defer src="post.js"></script>
+</script><link rel="preload" href="assets/sleigh.webp" as="image"><link rel="preload" href="assets/gloock.woff2" as="font" type="font/woff2" crossorigin>
+
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="trail.css"><link rel="stylesheet" href="tree.css"><link rel="stylesheet" href="bar.css"><link rel="stylesheet" href="winter.css"><link rel="stylesheet" href="rounds.css"><link rel="stylesheet" href="xmas.css"><link rel="stylesheet" href="newyear.css"><script defer src="games.js"></script><script defer src="trail.js"></script><script defer src="carol.js"></script><script defer src="feast.js"></script><script defer src="letter.js"></script><script defer src="cards.js"></script><script defer src="tree.js"></script><script defer src="rounds.js"></script><script defer src="xmas.js"></script><script defer src="newyear.js"></script><script defer src="shows.js"></script><script defer src="fireworks.js"></script><script defer src="newyeargames.js"></script><script defer src="back.js"></script><script defer src="village.js"></script><script defer src="post.js"></script>
 </head><body>
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <filter id="brand-light" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="-9 0 0 0 1  -9 0 0 0 1  -9 0 0 0 1  0 0 0 1 0" result="mask"/><feComposite in="SourceGraphic" in2="mask" operator="arithmetic" k2="1" k3="1" k4="0"/></filter>
@@ -41,22 +51,24 @@ document.addEventListener('error',e=>{const i=e.target,n=+i.dataset?.again||0;if
 <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 6v5h5M4.3 10a8 8 0 1 1 .5 6"/></symbol>
 </svg>
 <header>
-<button id="home" aria-label="SoulX home"><img src="assets/logo.webp" alt="SoulX"></button>
+<button id="home" aria-label="SoulX home"><img src="assets/logo.webp" alt="SoulX"><img class="newLogo" src="assets/newyear/logo.webp" alt="SoulX" loading="lazy"></button>
 <div class="countdown"><span id="until">Christmas in</span> <b id="clock"></b></div>
 <nav id="bar" aria-label="Village menu">
 <button id="overview" hidden data-go="square" aria-label="Home"><svg><use href="#i-home"/></svg><em>Home</em></button>
 <button id="collection" aria-label="0 / 7 gifts. Open my gift list"><i class="sprite present"></i><span><b>0 / 7</b> <em>gifts</em></span></button>
+<button id="tally27" aria-haspopup="dialog" aria-label=""></button>
 <button id="settingsButton" aria-label="Settings" aria-controls="settings" aria-expanded="false"><svg><use href="#i-gear"/></svg><em>Settings</em><i class="live"></i></button>
 </nav>
 <section id="settings" hidden aria-label="Settings">
-<h3>Christmas songs</h3>
+<h3>Songs</h3>
 <div class="player"><button id="pause" class="button">Play music</button><label class="volume"><svg aria-hidden="true"><use href="#i-speaker"/></svg><input id="volume" aria-label="Volume" type="range" min="0" max="100" value="44"></label></div>
 <div id="songs" role="group" aria-label="Songs"></div>
 <label class="switch"><input type="checkbox" id="fx" checked> Sound effects</label>
-<label class="switch"><input type="checkbox" id="nightMode"> Night mode</label>
+<label class="switch" id="nightSwitch"><input type="checkbox" id="nightMode"> Night mode</label>
 <p class="handle">@buildwithsoulx</p>
 </section>
 </header>
+<nav id="villages" aria-label="Choose a village" hidden><button data-village="christmas">Christmas</button><button data-village="newyear">New Year</button></nav>
 <main>
 <div id="journey" tabindex="-1" aria-label="Santa’s village trail">
 <section class="chapter" id="square" data-label="Village square">
@@ -140,10 +152,67 @@ document.addEventListener('error',e=>{const i=e.target,n=+i.dataset?.again||0;if
 </div>
 <button id="santa" aria-label="Fly the 3D sleigh"><img src="assets/sleigh.webp" alt="Santa’s sleigh and reindeer" fetchpriority="high"></button>
 <footer id="travel">
- <button id="sky"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg><span></span></button>
- <button id="next"><small id="goal"></small><span>Start the gift hunt</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 8 8 8 8-8"/></svg></button>
+ <button id="next" class="wayOn"><small id="goal"></small><span>Start the gift hunt</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button>
  <button id="flightLink" data-go="flight"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 6 10-4 10 4-10 5zM2 6v12l10 4 10-4V6M12 11v11"/></svg><span>3D <i>sleigh</i> ride</span></button>
+ <button id="onward" class="wayOn"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button>
 </footer>
+<div id="eve" aria-label="New Year village">
+ <div id="shore" aria-hidden="true"></div><div id="ground" aria-hidden="true"></div><canvas id="eveSky" aria-hidden="true"></canvas>
+ <div id="nights" tabindex="-1">
+ <section class="night" id="beach" data-label="The beach">
+  <h1><span>New Year</span>Village</h1>
+  <div id="until27">
+   <div id="left" role="timer" aria-label="Time left until New Year"><i><b></b><small>days</small></i><i><b></b><small>hours</small></i><i><b></b><small>minutes</small></i><i><b></b><small>seconds</small></i><svg id="board" aria-hidden="true"></svg></div>
+   <p id="arrived2027" hidden>Happy New Year 2027</p>
+   <button id="toWorld" class="textBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5.4 5 12.6 0 18M12 3c-5 5.4-5 12.6 0 18"/></svg><span>Show world clock</span></button>
+  </div>
+  <div id="figures" role="group" aria-label="The four figures of 2027"></div>
+ </section>
+ <section class="night" id="world" data-label="World clock">
+  <div class="tale"><h2>World clock</h2><p id="worldNote" role="status"></p></div>
+  <div id="globe"><canvas aria-hidden="true"></canvas></div>
+  <div id="cities" role="group" aria-label="Twenty places, in the order midnight reaches them"></div>
+ </section>
+ <section class="night" id="mela" data-label="Light the tree">
+  <canvas id="rain" aria-hidden="true"></canvas><button id="boughs" aria-label="The dark tree. Press Enter to light a branch"></button>
+  <div class="tale"><h2>Light the Fort Kochi tree</h2><p id="rainNote" role="status"></p></div>
+  <div class="deeds"><button id="rainAgain" class="button" hidden>Light it again</button></div>
+ </section>
+ <section class="night" id="wheel" data-label="The giant wheel">
+  <div class="tale"><h2>Ride the giant wheel</h2><p id="wheelNote" role="status"></p></div>
+  <canvas id="ride" aria-hidden="true"></canvas>
+  <div class="deeds"><button id="push" class="button">Give it a push</button></div>
+ </section>
+ <section class="night" id="promise" data-label="Fly lanterns">
+  <div class="tale"><h2>Fly your lanterns</h2><p id="lampNote" role="status"></p></div>
+  <div id="lamp"><textarea id="vow" maxlength="70" rows="3" aria-label="Your wish for 2027" placeholder="Write your own wish"></textarea></div>
+  <div id="ideas" role="group" aria-label="Ideas for a wish"></div>
+  <div class="deeds"><button id="kindle" class="button">Light the lantern</button><button id="keep" class="textBtn" hidden></button></div>
+  <div id="remind" hidden><label class="pick">Wish<select id="which"></select></label><fieldset><legend>Remind me</legend><label><input type="radio" name="often" value="DAILY">Every day</label><label><input type="radio" name="often" value="WEEKLY" checked>Every week</label><label><input type="radio" name="often" value="MONTHLY">Every month</label></fieldset>
+   <a id="google" class="button" target="_blank" rel="noopener noreferrer">Google Calendar</a><button id="ics" class="button plain">Apple or other calendar</button><button id="another" class="textBtn">Fly another lantern</button></div>
+ </section>
+ <section class="night" id="pappanji" data-label="Burn the Pappanji">
+  <div class="tale"><h2>Burn the Pappanji</h2><p id="fireNote" role="status"></p></div>
+  <canvas id="effigy" aria-hidden="true"></canvas><button id="straw" aria-label="The Pappanji"></button>
+  <div id="slips"><div class="ideas" role="group" aria-label="What should go with 2026?"></div><div class="write"><input id="own" maxlength="24" placeholder="Write your own note" aria-label="Your own note" enterkeyhint="done" autocomplete="off"><button id="pin" type="button">Pin it</button></div></div>
+  <div class="deeds"><button id="feed" class="button"></button></div>
+ </section>
+ <section class="night" id="fireworks" data-label="Fireworks in Dubai and Sydney">
+  <canvas id="theatre" aria-hidden="true"></canvas><div id="count27" aria-hidden="true" hidden><b></b><span></span></div>
+  <div class="tale"><h2></h2><p id="showNote" role="status"></p></div>
+  <div class="deeds"><div id="where" role="group" aria-label="Choose a place"></div><button id="ignite" class="button">Start the fireworks</button></div>
+ </section>
+ <section class="night" id="greet" data-label="Your gifts">
+  <div class="tale"><h2>May 2027 be kind to you</h2><p>Take something from this village with you.</p></div>
+  <div id="keeps">
+   <button id="makeCalendar"><i><img src="assets/newyear/keep-surprise.webp" width="360" height="450" alt="" loading="lazy"></i><span><b>A surprise for you</b><small></small></span></button>
+   <button id="makeRecap"><i><img src="assets/newyear/keep-recap.webp" width="360" height="450" alt="" loading="lazy"></i><span><b>Make a recap video</b><small>Your 2026, ready to post</small></span></button>
+   <button id="makeYear"><i><img src="assets/newyear/keep-card.webp" width="360" height="450" alt="" loading="lazy"></i><span><b>Share a New Year card</b><small>It comes in a sealed envelope</small></span></button>
+  </div>
+ </section>
+ </div>
+ <button id="eveNext" class="wayOn"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button><button id="eveOnward" class="wayOn"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button>
+</div>
 <section id="game" hidden aria-label="Santa’s 3D Christmas park">
 <div id="viewport" tabindex="0" aria-label="Christmas park. Drag to turn it. Select a numbered house to fly there."></div><div id="markers"></div>
 <div class="game-ui"><button id="exit" title="Return to village" aria-label="Return to village"><svg><use href="#i-home"/></svg></button>
@@ -155,11 +224,12 @@ document.addEventListener('error',e=>{const i=e.target,n=+i.dataset?.again||0;if
 <button id="drop" class="button"><svg><use href="#i-gift"/></svg>Drop gift</button></div>
 </section>
 <canvas id="snow" aria-hidden="true"></canvas>
-<div id="make" hidden><h2>Your Christmas card</h2><p id="makeNote">Make it yours, then share it with someone you love.</p>
+<div id="make" hidden data-desk="card"><h2>Your Christmas card</h2><p id="makeNote">Make it yours, then share it with someone you love.</p>
 <div class="maker">
 <div class="preview"><canvas width="1080" height="1350" id="artwork" aria-label="Christmas card preview"></canvas></div>
 <div class="editor">
 <div class="colours"><span>Card colour: <b></b></span><div class="themes" role="group" aria-label="Card colour"></div></div>
+<fieldset class="scenes" hidden><legend>Picture: <b></b></legend></fieldset>
 <div class="names"><label>To<input id="to" maxlength="30" placeholder="Their name" autocomplete="off"></label><label>From<input id="from" maxlength="30" placeholder="Your name" autocomplete="given-name"></label></div>
 <label>Your Christmas wish<textarea id="message" maxlength="156" rows="3">Wish I could be there to hand you this in person. Merry Christmas!</textarea></label>
 <div class="tune"><label>Song when the card is open<select id="song"></select></label><small id="order">They hear a Christmas greeting while they scratch, then this song.</small><button type="button" id="listen" aria-describedby="order"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Listen</span></button></div>
@@ -169,6 +239,29 @@ document.addEventListener('error',e=>{const i=e.target,n=+i.dataset?.again||0;if
 <p class="small">Anyone with the link can read your card.</p>
 </div></div>
 <div class="more"><button class="textBtn" id="film">Watch the SoulX greeting</button></div>
+<section class="desk" id="recapDesk"><h2>Your 2026 recap video</h2><p>Add pictures and videos, pick a song, and post it.</p>
+<div class="maker">
+<div class="preview calLeaf reel"><canvas id="recapView" width="540" height="960" role="img" aria-label="Preview of your video"></canvas><button id="recapPlay" aria-label="Play the preview"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5.2v13.6L19 12z"/><path class="halt" d="M7 7h10v10H7z"/></svg></button></div>
+<div class="editor">
+<div class="ownPics"><label class="button plain" id="recapAddLabel"><input type="file" id="recapAdd" accept="image/*,video/*" multiple><span>Add pictures or videos</span></label><small id="recapCount"></small><ol id="recapPics" hidden></ol></div>
+<label>Your name<input id="recapName" maxlength="24" autocomplete="given-name"></label>
+<label>Your 2026 in one word<input id="recapWord" maxlength="16" placeholder="Brave, busy, blessed" autocomplete="off"></label>
+<label>Song<select id="recapSong"></select></label>
+<button class="button full" id="recapMake">Make my video</button><progress id="recapBar" max="1" value="0" hidden aria-label="Making the video"></progress><p id="recapNote" role="status"></p>
+<p class="small">The video is made on your device. Nothing is uploaded or saved.</p>
+</div></div></section>
+<section class="desk" id="calendarDesk"><h2>Your 2027 calendar</h2><p>Thirteen pages, to print or keep.</p>
+<div class="maker">
+<div class="preview calLeaf"><canvas id="leaf" width="827" height="1170" role="img"></canvas><div class="turn"><button id="leafBack" aria-label="Page before"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><b id="leafName" aria-live="polite">Cover</b><button id="leafOn" aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div><label class="fileLink" id="calSwap"><input type="file" id="calOne" accept="image/*"><span>Use my own picture here</span></label></div>
+<div class="editor">
+<label>Name on the cover<input id="calName" maxlength="24" placeholder="Soul" autocomplete="given-name"></label>
+<fieldset class="looks"><legend>Look</legend><label><input type="radio" name="calLook" value="photo" checked><span>Photos</span></label><label><input type="radio" name="calLook" value="sketch"><span>Pencil sketch</span></label><label><input type="radio" name="calLook" value="midnight"><span>Midnight</span></label></fieldset>
+<fieldset class="looks" id="calFonts"><legend>Font</legend><label><input type="radio" name="calFont" value="hand" checked><span class="inHand">Handwritten</span></label><label><input type="radio" name="calFont" value="brush"><span class="inBrush">Brush</span></label><label><input type="radio" name="calFont" value="elegant"><span class="inElegant">Elegant</span></label><label><input type="radio" name="calFont" value="modern"><span class="inModern">Modern</span></label><label><input type="radio" name="calFont" value="deco"><span class="inDeco">Party</span></label></fieldset>
+<div class="ownPics"><label class="button plain" id="calManyLabel" tabindex="-1"><input type="file" id="calMany" accept="image/*" multiple>Add my own pictures</label><small>The first is the cover, then January and on.</small><button type="button" class="textBtn" id="calUndo" hidden>Back to the village pictures</button></div>
+<details><summary>Add a wish or birthdays</summary><label>A wish on the cover<input id="calWish" maxlength="60" placeholder="May every month be kind to you" autocomplete="off"></label><form id="calDayForm"><label>Day<input type="date" id="calDate" min="2027-01-01" max="2027-12-31"></label><label>What it is<input id="calWhat" maxlength="24" placeholder="Amma’s birthday" autocomplete="off"></label><button class="button plain" id="calAdd">Add this day</button></form><ul id="calDays" hidden></ul></details>
+<button class="button full" id="calMake">Make my calendar</button><p id="calNote" role="status"></p>
+<p class="small">Your pictures stay on your device. Nothing is uploaded or saved.</p>
+</div></div></section>
 </div>
 
 </main>

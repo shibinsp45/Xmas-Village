@@ -1,61 +1,47 @@
 # Christmas Village · buildwithsoul
 
-[![Christmas Village cover: a snowy village square with a lit Christmas tree](assets/social.jpg)](https://soulxvillage.vercel.app)
-
-An interactive Christmas village for the browser. Explore the village with Santa, fly the sleigh, decorate a tree and send a Christmas card to a friend.
+An interactive festive village for the browser, with two modes: **Christmas** and **New Year**.
 
 **Live:** https://soulxvillage.vercel.app
 
-## What's inside
+## 🎄 Christmas mode
 
-- **Seven village gifts** to find: Gingerbread Bakery, Clock Tower bells, Toy Shop train, Sleigh Ride, Christmas Tree, Gift Match and Hide and Seek
-- **3D sleigh ride** delivering presents over the rooftops
-- **Christmas tree** you can decorate and share
-- **Post Office** with a Christmas card maker: pick a colour, write a wish, choose a song and share the link. The recipient scratches a gold cover to read it
-- **Christmas songs** with volume and sound-effect controls
-- **Day and night** scenes, with separate artwork for wide and upright screens
+[![Christmas mode: a snowy village square with a lit Christmas tree](assets/social.jpg)](https://soulxvillage.vercel.app)
 
-## Seasonal behaviour
+Explore the snowy village with Santa.
 
-The site changes with the visitor's own calendar.
+- Find seven gifts: Gingerbread Bakery, Clock Tower, Toy Shop, Sleigh Ride, Christmas Tree, Gift Match and Hide and Seek
+- Fly the 3D sleigh over the rooftops
+- Decorate a tree and share it
+- Send a Christmas card that your friend scratches to read
+- Sing along with the carols on the Xmas Day Special (25–31 December)
 
-| Dates | What happens |
+## 🎆 New Year mode
+
+[![New Year mode: a sealed letter beside a blue post box, with fireworks behind](assets/newyear/letter.jpg)](https://soulxvillage.vercel.app/?newyear)
+
+A night on the beach at Fort Kochi, welcoming 2027.
+
+- Light the Fort Kochi tree, ride the giant wheel, fly lanterns and burn the Pappanji
+- Watch the fireworks of Dubai and Sydney
+- Follow the New Year around the world clock
+- Share a New Year card in a sealed envelope
+- Make a 2026 recap video and get a 2027 calendar
+
+## Switching between the modes
+
+| When | What you see |
 | --- | --- |
-| December | The Post Office counts down to New Year |
-| 25–31 December | Christmas theme and the Xmas Day Special carol films |
-| 1–6 January | New Year surprise opens at the Post Office |
+| Before 25 December | Christmas village |
+| 25–30 December | Both, with a switch on the landing page. Christmas opens first |
+| 31 December – 6 January | Both, with a switch. New Year opens first |
+| After 6 January | Christmas village |
 
-## Run it locally
+Your choice on the switch is remembered. To open New Year mode on any day, use [`?newyear`](https://soulxvillage.vercel.app/?newyear). Shared card links open in the village they came from.
 
-Plain HTML, CSS and JavaScript, with no build step. Serve the folder with any static server:
+## Built with
 
-```bash
-python3 -m http.server 8000
-```
-
-Then open http://localhost:8000.
-
-## Project structure
-
-| Path | Contents |
-| --- | --- |
-| `index.html` | The village page |
-| `*.js` | Games, trail, carols, cards, tree and seasonal features |
-| `village.js`, `post.js` | Bundled builds: 3D sleigh ride, and card sharing with Firebase |
-| `*.css` | Styles, including the Christmas theme (`xmas.css`) |
-| `assets/` | Artwork, music, fonts and licence files |
-| `carols/` | Carol films in wide and tall versions |
-| `w/`, `t/` | Short links with link previews for shared cards and trees |
-
-## Deployment
-
-Deploy the repository root as a static site. The link preview images in `index.html`, `w/index.html` and `t/index.html` point to `soulxvillage.vercel.app`, so update them if you use another domain.
-
-Card sharing uses the Firebase project `xmas-soulx`. The security rules are not part of this repository.
-
-## Licences
-
-Licence files for the third-party fonts and libraries are in `assets/`.
+Plain HTML, CSS and JavaScript. Card sharing uses Firebase. Licence files for third-party fonts and libraries are in `assets/`.
 
 ---
 

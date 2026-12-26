@@ -5,7 +5,7 @@ html[data-time=day] #panorama{background-image:var(--square-day,none)}
 html:not([data-time=night]) #square{background:var(--sky)}
 html:not([data-time=night]) #square:after{background:linear-gradient(color-mix(in srgb,var(--shade) 50%,transparent),transparent 24%,transparent 74%,color-mix(in srgb,var(--shade) 82%,transparent) 100%)}
 html:not([data-time=night]) #square .aura{opacity:.35;animation:none}
-html:not([data-time=night]) #title h1{text-shadow:0 3px 0 #8f3f22,0 4px 20px var(--shade)}
+html:not([data-time=night]) #title h1{text-shadow:0 2px 20px var(--shade)}
 html:not([data-time=night]) #title span{text-shadow:0 2px 3px var(--shade),0 3px 16px var(--shade)}
 
 

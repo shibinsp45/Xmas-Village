@@ -36,12 +36,12 @@ if(xmas)(()=>{
  function leave(card){
   if(card.classList.contains('gone'))return;
   if(opened?.card===card)fold();
-  const now=getComputedStyle(card);card.classList.add('gone');
+  const now=getComputedStyle(card);card.classList.add('gone');card.tabIndex=-1;
   card.animate(reduced?[{opacity:now.opacity},{opacity:0}]:[{transform:now.transform},{transform:card.away}],{duration:reduced?200:700,easing:'cubic-bezier(.6,0,.8,.4)',fill:'both'}).finished.then(()=>remove(card))
  }
  function remove(card){if(card===document.activeElement)advance.focus({preventScroll:true});card.remove()}
  function flow(){
-  if(document.hidden||pop.open||!book.hidden||!game.hidden||at===stops.carol)return;
+  if(eve||document.hidden||pop.open||!book.hidden||!game.hidden||at===stops.carol)return;
   const wide=innerWidth>=900,H=innerHeight,lanes=(wide?[[.04,.36],[.96,.48],[.04,.66]]:[[.09,.45],[.91,.56]]).slice(0,reduced||![stops.bakery,stops.post].includes(at)?1:3),mirror=Math.floor(turn/lanes.length)%2,taken=busy();
   lanes.forEach(([lane,rest],i)=>{
    const n=turn%wishes.length,card=document.createElement('button');card.type='button';card.className='wishCard';card.dataset.wish=n;

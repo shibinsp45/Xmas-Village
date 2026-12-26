@@ -11,7 +11,7 @@ html:where(.xmas),:where(.xmas) body{background:var(--backdrop) var(--deep)}
 :where(.xmas) .backdrop:after{background:linear-gradient(0deg,#3f040b80,transparent 18%),radial-gradient(ellipse at 18% 59%,#43040ca1,transparent 40%)}
 :where(.xmas) .team{filter:drop-shadow(0 12px 24px #36030955)}
 :where(.xmas) h1{text-shadow:0 .04em .12em #23020666}
-:where(.xmas) h1 span:after,:where(.xmas) h1 span:before{color:#ffffff}
+
 :where(.xmas) h1 strong{text-shadow:0 .035em 0 #ad754e,0 .088em .26em #3f040b80}
 :where(.xmas) .blurb{color:#fbf4f4;text-shadow:0 2px 9px #3603099c}
 :where(.xmas) .button{color:var(--btn-ink);background:var(--btn);border:2px solid var(--btn);box-shadow:0 6px 20px #1e010466}
@@ -53,7 +53,7 @@ html:where(.xmas),:where(.xmas) body{background:var(--backdrop) var(--deep)}
 :where(.xmas) #journey{background:#300308}
 :where(.xmas) #square{background:#360309}
 :where(.xmas) .chapter:after{background:linear-gradient(#27030777,transparent 19%,transparent 72%,#1e0205ca 100%)}
-:where(.xmas) h1{text-shadow:0 3px 0 #5a0812,0 5px 22px #3f040b}
+:where(.xmas) h1{text-shadow:0 2px 24px #3f040b}
 :where(.xmas) #title span{color:#ffffff;text-shadow:0 0 24px #eeb66930,0 3px 12px #210206}
 :where(.xmas) header .countdown{color:#fbf4f4;text-shadow:0 2px 6px #260206}
 :where(.xmas) #santa{filter:drop-shadow(0 4px 6px #26020663)}
@@ -65,7 +65,7 @@ html:where(.xmas),:where(.xmas) body{background:var(--backdrop) var(--deep)}
 :where(.xmas) .place.found:before{color:#ffffff}
 :where(.xmas) #travel{color:#ffffff}
 :where(.xmas) #travel button{text-shadow:0 2px 6px #270307}
-:where(.xmas) #travel button:not(#next){color:#ffffff}
+:where(.xmas) #travel button{color:#ffffff}
 :where(.xmas) #travel svg{color:#ffffff}
 :where(.xmas) .chapter:not(#square):after{background:linear-gradient(#1d0205bf,#2a030789 25%,#2e030821 56%,#2e030822 70%,#1f0205e0),radial-gradient(ellipse at 50% 24%,#2803077a,transparent 64%)}
 :where(.xmas) .story{color:#ffffff}
@@ -98,7 +98,7 @@ html:where(.xmas),:where(.xmas) body{background:var(--backdrop) var(--deep)}
 
 /* winter.css */
 html[data-time=day]:where(.xmas){--sky:#b10b1f;--shade:#5c0610}
-html:not([data-time=night]):where(.xmas) #title h1{text-shadow:0 3px 0 #5a0812,0 4px 20px var(--shade)}
+html:not([data-time=night]):where(.xmas) #title h1{text-shadow:0 2px 20px var(--shade)}
 
 /* rounds.css */
 :where(.xmas) #match{background:#8a1020 var(--forest,none) center bottom/cover}
@@ -124,7 +124,7 @@ html[data-time=day]:where(.xmas) .fallback{background-image:linear-gradient(#5c0
 /* The tag on the title and the wishes between screens (xmas.js) */
 .tag{position:absolute;left:var(--tag-x,-21%);top:calc(100% + var(--string,24px) - .2em);margin:0;transform-origin:50% -24px;rotate:-5deg;animation:swing 4.5s ease-in-out infinite}
 .tag:before{content:"";position:absolute;left:50%;bottom:calc(100% - 10px);height:calc(var(--string,24px) + 12px);width:1.5px;background:#fffc}
-.tag b{display:block;position:relative;padding:19px 16px 10px;border-radius:9px;background:#fffaf0;color:#8a0f1c;font:700 var(--tag-size,21px)/1 Fraunces,serif;letter-spacing:-.01em;white-space:nowrap;box-shadow:inset 0 0 0 4px #fffaf0,inset 0 0 0 5px #c4182a66,0 8px 22px #1e010480}
+.tag b{display:block;position:relative;padding:19px 16px 10px;border-radius:9px;background:#fffaf0;color:#8a0f1c;font:700 var(--tag-size,21px)/1 var(--head);letter-spacing:-.01em;white-space:nowrap;box-shadow:inset 0 0 0 4px #fffaf0,inset 0 0 0 5px #c4182a66,0 8px 22px #1e010480}
 .tag b:before{content:"";position:absolute;left:50%;top:7px;translate:-50% 0;width:7px;height:7px;border-radius:50%;background:#6d0a16}
 @keyframes swing{50%{rotate:4deg}}
 #wishes{position:fixed;inset:0;z-index:4;overflow:hidden;pointer-events:none}
@@ -142,7 +142,7 @@ html[data-time=day]:where(.xmas) .fallback{background-image:linear-gradient(#5c0
 .leaf:after{content:"";position:absolute;z-index:2;inset:5px;border:1px solid #c4182a66;border-radius:12px;animation:appear .35s .3s both}
 .cover{position:relative;z-index:1;display:grid;justify-items:center;gap:7px;padding:20px 22px 15px;border-radius:16px 16px 0 0;background:#fffaf0}
 .cover .parcel{width:72px;margin-bottom:-2px}
-.leaf h2{margin:0;font:650 21px/1.2 Fraunces,serif;color:inherit;text-shadow:none;text-wrap:balance}
+.leaf h2{margin:0;font:700 21px/1.2 var(--head);color:inherit;text-shadow:none;text-wrap:balance}
 .leaf blockquote{margin:0;padding:21px 24px 23px;border-radius:0 0 16px 16px;transform-origin:50% 0;background:linear-gradient(#ecd6c4,#fffaf0 20px);animation:unfold .42s .06s cubic-bezier(.2,.8,.3,1) both}
 .leaf p{margin:0 0 13px;font:480 18px/1.42 Fraunces,serif;color:#43070f;text-shadow:none;text-wrap:balance}
 .leaf cite{font:750 16px/1.2 Urbanist,sans-serif}
@@ -186,10 +186,9 @@ html[data-time=day]:where(.xmas) .fallback{background-image:linear-gradient(#5c0
 [data-carol]:after{content:'';position:absolute;inset:-7px -4px}
 [data-carol]:hover{background:#59060f}
 [data-carol][aria-pressed=true]{background:#c4182a;border-color:#fff}
-/* On computers and wide tablets the buttons stand on the snow at the bottom, in the middle and clear of the singers' feet. The way on moves to the corner for them. */
+/* On computers and wide tablets the buttons stand on the snow at the bottom, in the middle and clear of the singers' feet. */
 @media(min-width:900px) and (min-aspect-ratio:1/1) and (min-height:501px){
  .carols{bottom:max(20px,2.9dvh)}
- #travel #next.aside{left:auto;right:max(24px,3vw);translate:none;bottom:max(15px,calc(2.4dvh - 1px));flex-flow:row;gap:8px}
 }
 @media(max-aspect-ratio:1/1){
  #carol{background:linear-gradient(var(--night) 40%,var(--field) 74%)}
@@ -206,7 +205,8 @@ html[data-time=day]:where(.xmas) .fallback{background-image:linear-gradient(#5c0
 }
 @media(max-height:500px) and (min-aspect-ratio:1/1){
  #carol .story{top:62px}#carol .story h2{font-size:min(9dvh,5vw)}#carol .story p{display:none}
- .carols{left:auto;right:max(14px,env(safe-area-inset-right));bottom:18px;translate:none;justify-items:end;gap:12px}
+ #carolWish{left:43%}
+ .carols{left:auto;right:max(14px,env(safe-area-inset-right));bottom:72px;translate:none;justify-items:end;gap:12px}
  .carols>[role=group]{flex-direction:column;gap:12px}
  [data-carol]{font-size:13px;padding:0 13px}[data-carol]:after{inset:-7px -8px}
 }
@@ -217,7 +217,7 @@ html[data-time=day]:where(.xmas) .fallback{background-image:linear-gradient(#5c0
 #ask>div:not([hidden]){display:grid;grid-template-columns:min(96px,22vw) auto 1fr;column-gap:14px;align-items:center;width:min(440px,calc(100vw - 24px));padding:12px 18px 12px 12px;border-radius:14px;background:#fff6e3;color:#4c050d;box-shadow:0 10px 34px #1e0104a6;text-align:left;animation:asked .5s cubic-bezier(.2,.9,.3,1)}
 #ask img{grid-row:1/3;display:block;width:100%;height:auto}
 #ask p{grid-column:2/4;margin:0;font-size:1rem;font-weight:560;line-height:1.32}
-#ask b{display:block;font:680 1.14rem/1.2 Fraunces,serif;color:#7d0c19;margin-bottom:2px}
+#ask b{display:block;font:700 1.14rem/1.2 var(--head);color:#7d0c19;margin-bottom:2px}
 #askYes{justify-self:start;min-height:44px;margin-top:8px;padding:0 20px;font-size:1rem;background:#7d0c19;color:#fff;white-space:nowrap}
 #askYes:hover{background:#59060f}
 #askNo{justify-self:start;min-height:44px;margin-top:8px;padding:0 4px;font-size:1rem;font-weight:650;color:#7d0c19;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}

@@ -24,7 +24,7 @@
 #songs button{justify-content:space-between;min-height:44px;padding:0 12px;border-radius:12px;font-size:1rem;font-weight:600;text-align:left}
 #songs button:is(:hover,:active){background:#ffffff12;translate:none}
 #songs .selected{background:#ffffff14;color:var(--gold);font-weight:700}
-#songs .selected:after{content:'✓'}
+#songs .selected:after{content:'✓'}#songs .onAir:after{content:'Playing';font-size:.875rem;font-weight:500;opacity:.75}
 #settings .switch{display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:50px;border-top:1px solid #fff2;font-size:1rem;font-weight:600;cursor:pointer}
 #settings .switch input{width:20px;height:20px;margin:0}
 

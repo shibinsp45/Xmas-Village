@@ -1,5 +1,9 @@
 @font-face{font-family:Urbanist;src:url(assets/urbanist.woff2);font-weight:100 900;font-display:swap}
 @font-face{font-family:Fraunces;src:url(assets/fraunces.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:"Inter Head";src:url(assets/inter.woff2) format("woff2");font-weight:600 800;font-display:swap}
+/* Headings are in Gloock; its one weight stands for all, so no browser fattens it. Small numbers are in SF Pro, which only Apple devices have, or Inter. */
+@font-face{font-family:Gloock;src:url(assets/gloock.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--head:Gloock,Georgia,serif;--figure:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter Head",sans-serif}
 @font-face{font-family:Waterfall;src:url(assets/waterfall.woff2);font-display:swap}
 @font-face{font-family:"Zen Loop";src:url(assets/zen-loop.woff2);font-display:swap}
 @font-face{font-family:Yomogi;src:url(assets/yomogi.woff2);font-display:swap}
@@ -16,7 +20,7 @@ header>*{pointer-events:auto}#home{width:clamp(72px,6.2vw,112px);filter:drop-sha
 .game-ui button,.viewbuttons button{min-height:46px;min-width:46px;box-shadow:0 3px 12px #04082219,inset 0 1px 0 #fff1;border:1px solid #ddebff56;border-radius:32px;color:#fffaf1;background:#0c1a414f;backdrop-filter:blur(14px);font-size:.92rem;letter-spacing:.005em}
 .viewbuttons button:hover,.game-ui button:hover{background:#294067}
 
-h3{font:700 1.2rem Fraunces,serif;color:var(--cream)}
+h3{font:700 1.2rem var(--head);color:var(--cream)}
 
 #intro,#game{height:100vh;height:100dvh;min-height:360px;position:relative;isolation:isolate;overflow:hidden}
 .backdrop{position:absolute;inset:0;z-index:-4;background:linear-gradient(90deg,#05102f47 0%,transparent 62%),var(--night,none) 50% 50%/100% 100% no-repeat}
@@ -27,10 +31,8 @@ h3{font:700 1.2rem Fraunces,serif;color:var(--cream)}
 .stardust i:nth-child(3n){clip-path:polygon(50% 0,60% 39%,100% 50%,60% 61%,50% 100%,40% 61%,0 50%,40% 39%);background:#fff7dc}
 .headline{position:absolute;left:8%;top:43%;transform:translateY(-50%);width:43vw;z-index:2}
 h1{font-weight:720;letter-spacing:0;color:var(--cream);position:relative;white-space:nowrap;text-shadow:0 .04em .12em #010b2666}
-h1 span{display:block;color:var(--gold);font:400 clamp(72px,min(12vw,20vh),215px)/.78 Waterfall,cursive;-webkit-text-stroke:.01em;transform:rotate(-6deg);width:fit-content;margin:0 0 .015em -.015em}
-h1 span:after,h1 span:before{position:absolute;content:"✦";font:normal .23em/.9 Georgia;top:8%;left:108%;color:#ffe8a2;text-shadow:0 0 23px #ffba4990}
-h1 span:before{top:40%;left:118%;font-size:.1em}
-h1 strong{display:block;font:750 clamp(48px,min(7.8vw,13vh),145px)/1.07 Fraunces,Georgia,serif;letter-spacing:-.061em;text-shadow:0 .035em 0 #ad754e,0 .088em .26em #0b153b80}
+h1 span{display:block;color:var(--gold)}
+h1 strong{display:block;font:700 clamp(48px,min(7.8vw,13vh),145px)/1.07 var(--head);letter-spacing:-.015em;text-shadow:0 .035em 0 #ad754e,0 .088em .26em #0b153b80}
 .blurb{margin:clamp(18px,3.1vh,36px) 0 clamp(22px,3.9vh,48px);max-width:33ch;font-size:clamp(18px,1.55vw,27px);line-height:1.44;color:#f2f6ff;font-weight:550;letter-spacing:.006em;text-shadow:0 2px 9px #0714359c}
 #greeting{font:600 clamp(14px,1.2vw,20px)/1.4 Yomogi,cursive;color:var(--gold);margin-bottom:16px;overflow-wrap:anywhere}
 .intro-actions,.actions,.socials,.more{display:flex;align-items:center;gap:clamp(20px,2.1vw,48px)}
@@ -62,10 +64,10 @@ h1 strong{display:block;font:750 clamp(48px,min(7.8vw,13vh),145px)/1.07 Fraunces
 .viewbuttons button{font-size:22px}.viewbuttons svg{width:22px;height:22px}
 #instructions,#aim{position:absolute;bottom:calc(env(safe-area-inset-bottom) + clamp(16px,3.3vh,34px));left:50%;translate:-50% 0;box-shadow:0 10px 30px #04133038;z-index:7;text-align:center}
 #instructions{background:var(--glass);border:1px solid #ffffff63;border-radius:28px;padding:13px 32px;pointer-events:none;width:max-content;max-width:94%;color:#edf4ff;display:grid;gap:2px}
-#instructions strong{font:650 1.2rem/1.3 Fraunces,serif;color:var(--cream)}
+#instructions strong{font:700 1.2rem/1.3 var(--head);color:var(--cream)}
 #instructions span{font-size:.91rem}
 #aim{width:min(92%,400px);background:var(--glass);border:1px solid #ffda8c88;backdrop-filter:blur(14px);border-radius:24px;padding:12px 22px 18px}
-.aim-top{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--cream);font:650 1.2rem/1.45 Fraunces,serif}
+.aim-top{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--cream);font:700 1.2rem/1.45 var(--head)}
 #cancel{position:absolute;top:0;right:2px;width:44px;height:44px;font:500 1.5rem Urbanist}
 .gauge{position:relative;height:18px;margin:20px 0 14px;border-radius:15px;background:linear-gradient(90deg,#9c303b,#eb7755,#9c303b);box-shadow:0 0 0 2px #ffffff4a,inset 0 3px 5px #13152644}
 .zone{position:absolute;height:100%;background:#4dd89b;display:grid;justify-items:center}.zone b{background:#ffdf7a;height:100%;width:34%;box-shadow:0 0 10px #ffcf60}
@@ -88,7 +90,7 @@ h1 strong{display:block;font:750 clamp(48px,min(7.8vw,13vh),145px)/1.07 Fraunces
 
 /* Christmas post and overlays */
 #make{position:fixed;inset:0;z-index:12;background:linear-gradient(#081535d9,#0d1f44e8),var(--night,none) 50% 90%/cover;overflow:auto;overscroll-behavior:contain;text-align:center;padding:clamp(100px,14vh,155px) var(--pad) 36px}
-h2{font:710 clamp(32px,4vw,58px)/1.12 Fraunces,serif;letter-spacing:-.045em;color:var(--cream)}
+h2{font:700 clamp(32px,4vw,58px)/1.12 var(--head);letter-spacing:-.015em;color:var(--cream)}
 #make>p{margin:8px auto 22px}.writing header{padding-top:12px;background:linear-gradient(#061532,transparent);padding-bottom:12px}.writing #home{display:flex;width:68px}.writing #home img{display:none}.writing #home:before{content:'Close';color:white;font-size:1rem;padding:10px}
 .maker{display:grid;grid-template-columns:1fr 1.1fr;max-width:900px;gap:6vw;align-items:center;margin:36px auto;text-align:left}
 .preview{rotate:-2.5deg;position:relative}.preview canvas,#revealArt{display:block;border-radius:18px;box-shadow:0 16px 40px #080d2155;width:100%;aspect-ratio:4/5}
@@ -123,7 +125,7 @@ input:not([type=range],[type=checkbox]),textarea,select{color:inherit;background
 #modal .manual{padding:10px}#modal .manual input{display:block;margin-top:12px}
 #modal ol{padding:0;list-style:none;text-align:left;counter-reset:count;margin:24px auto}
 #modal li{padding-left:48px;min-height:38px;position:relative;margin:16px auto;font-size:.97rem}
-#modal li:before{counter-increment:count;content:counter(count);background:#e9dfc9;font:700 1.1rem Fraunces,serif;width:34px;height:34px;display:grid;place-items:center;position:absolute;left:0;top:0;border-radius:50%}
+#modal li:before{counter-increment:count;content:counter(count);background:#e9dfc9;font:700 1.1rem var(--figure);width:34px;height:34px;display:grid;place-items:center;position:absolute;left:0;top:0;border-radius:50%}
 .log{display:grid;gap:7px;margin:16px 0}.log button{border-radius:12px;background:#ede8dc;padding:10px 18px;justify-content:space-between;font-size:.94rem}.log button.done{background:#dae8d8;color:#16523c;opacity:1}
 #modal .gold{color:#98621d;font-weight:760}#modal .textBtn{margin:4px 8px}#modal .gift-note{font-family:Yomogi,cursive;color:#91311e;font-weight:700}
 [hidden]{display:none!important}
@@ -148,7 +150,7 @@ input:not([type=range],[type=checkbox]),textarea,select{color:inherit;background
  .backdrop{background:linear-gradient(#081633 0%,#0a204b 39%,#112c61 60%,#0e2247 100%)}.backdrop:before{content:"";position:absolute;inset:29% 0 0;background:var(--night,none) 81% bottom/auto 100% no-repeat;mask-image:linear-gradient(transparent,#000 19%)}
  .backdrop:after{background:linear-gradient(0deg,#06163783,transparent 15%)}
  .headline{width:100%;left:0;text-align:center;top:max(11svh,82px);transform:none;padding-inline:12px}
- h1 span{font-size:min(25vw,12.6svh);margin:0 auto .02em}h1 strong{font-size:min(16vw,8.8svh);letter-spacing:-.06em}
+ h1 strong{font-size:min(16vw,8.8svh);letter-spacing:-.015em}
  .blurb{max-width:33ch;margin:clamp(11px,1.7svh,24px) auto clamp(16px,2.3svh,28px);font-size:clamp(16px,2.05svh,22px);line-height:1.32}
  .intro-actions{justify-content:center;gap:24px}.help{font-size:.95rem}
  .team{width:min(80%,56svh);top:auto;left:50%;margin-left:max(-40%,-28svh);bottom:21%}
@@ -159,7 +161,7 @@ input:not([type=range],[type=checkbox]),textarea,select{color:inherit;background
 @media(max-height:725px) and (max-aspect-ratio:1/1){.headline{top:75px}.team{width:54svh;margin-left:-27svh;bottom:17.5%}.blurb{margin:10px auto 14px}.countdown{bottom:2.6svh}.headline:has(#greeting:not([hidden])) .blurb{display:none}.headline:has(#greeting:not([hidden])) .intro-actions{margin-top:20px}}
 @media(max-height:600px) and (min-aspect-ratio:1/1){
  header{padding-top:8px}#home{width:55px}
- .headline{top:47%;left:6%;width:45%}h1 span{font-size:min(12vw,19vh)}h1 strong{font-size:min(7.5vw,12.8vh)}
+ .headline{top:47%;left:6%;width:45%}h1 strong{font-size:min(7.5vw,12.8vh)}
  .blurb{font-size:15px;line-height:1.2;margin:12px 0 16px}.intro-actions{gap:16px}.help{font-size:15px}
  .team{top:25%;left:52%;width:44%}.countdown{font-size:14px;padding:6px 16px;bottom:3vh}
  .game-ui{top:8px;left:8px}.playing header{padding:8px 10px 0 0}

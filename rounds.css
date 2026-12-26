@@ -21,7 +21,7 @@
 #hideout{position:absolute;left:50%;translate:-50% 0;top:-7%;height:114%;width:max(114%,172dvh);background:var(--market,none) center/100% 100% no-repeat;z-index:0}
 #seek{background:#0b1c45}
 #seek:after{background:linear-gradient(#071634cc,#0716346b 23%,transparent 38%,transparent 80%,#020b21c7)!important;z-index:0!important}
-#seek .story{top:10%;z-index:1}
+#seek .story{top:10%;z-index:1}@media(min-aspect-ratio:1/1) and (min-height:601px) and (max-width:1200px){#seek .story{top:12%}}
 #seek .story h2{font-size:clamp(34px,min(4.6vw,7dvh),68px)}
 #tally{display:flex;justify-content:center;gap:9px;margin-top:12px}
 #tally .miniCard{width:25px;rotate:none;opacity:.42;filter:grayscale(.85);transition:opacity .3s,filter .3s,scale .3s}
@@ -60,8 +60,6 @@
 }
 
 /* Day or night */
-#sky{margin-right:auto}
-#sky svg{width:25px;height:25px}
 html[data-time=day] #hideout{background-image:var(--market-day,none)}
 html[data-time=day] #flight{background-image:var(--hills-day,none)}
 html[data-time=day] #evergreen{background:#2a66ac}

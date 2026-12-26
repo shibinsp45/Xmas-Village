@@ -18,8 +18,12 @@ const paint=name=>scenery[name]??=(async()=>{
 })();
 // The square first, then the icons and the rooms of the first round, then the rest. A visitor here to read a card waits for none of them.
 const inTurn=names=>location.search||location.hash?Promise.resolve():Promise.race([Promise.all(names.map(paint)),rest(9000)]);
-const firstView=inTurn([squarePicture(villageTime())]).then(()=>inTurn(['things','rooms']));
-firstView.then(()=>['things','rooms','night','ornaments','forest'].forEach(paint));
+// While the New Year village is open, the pictures of the Christmas village wait until someone goes there.
+const firstView=eve?inTurn([beachPicture()]):inTurn([squarePicture(villageTime())]).then(()=>inTurn(['things','rooms']));
+const scenes=()=>['things','rooms','night','ornaments','forest'].forEach(paint);
+firstView.then(()=>{if(!eve)scenes()});
+// The same for the pictures of the tree, which are files of their own (tree.js).
+let toChristmas;const christmasView=eve?new Promise(ok=>toChristmas=ok):firstView;
 const pop=$('#pop'),modal=$('#modal');
 let toastId;
 function notice(msg){
@@ -60,74 +64,123 @@ $('header').addEventListener('keydown',e=>{
  e.stopPropagation();toggleSettings(false);settingsButton.focus()
 });
 /* Christmas songs. Music begins only with a visitor action; where the browser wants another touch first, it waits for that one (see trail.js). */
-const songs=[['kannum','Kannum Kannum Kathirunnu'],['gabriyelinte','Gabriyelinte'],['jingle','Jingle Bells'],['wish','We Wish You a Merry Christmas'],['halls','Deck the Halls'],['tannenbaum','O Christmas Tree'],['joy','Joy to the World'],['silent','Silent Night'],['midnight','Midnight in the Pines']];
-$('#songs').innerHTML=songs.map(([id,name])=>'<button data-track="'+id+'">'+name+'</button>').join('');
-const track=new Audio(),chime=new Audio('assets/star.mp3');
+const songs=[['kannum','Kannum Kannum Kathirunnu'],['gabriyelinte','Gabriyelinte'],['jingle','Jingle Bells'],['wish','We Wish You a Merry Christmas'],['halls','Deck the Halls'],['tannenbaum','O Christmas Tree'],['joy','Joy to the World'],['silent','Silent Night'],['midnight','Midnight in the Pines'],['auld','Auld Lang Syne']];
+// The New Year village has six songs of its own. Who made them stands in music/CREDITS.md. With 'pages' the visit begins with the song of its first page, see newyear.js.
+const yearSongs=[['sky','A Sky Full of Stars'],['recap','2026 Recap'],['kochin','Vasco da Gama Kochin'],['fairy','Little Fairy'],['city','Midnight City'],['flower','Flower Aesthetic']],ofTheYear=id=>id==='skyshow'||yearSongs.some(s=>s[0]===id);
+let yearSong=storage.read('yearSong','pages');if(!yearSongs.some(([id])=>id===yearSong))yearSong='pages';
+function songList(year){
+ $('#songs').innerHTML=(year?[['pages','The song of each page'],...yearSongs]:songs).map(([id,name])=>'<button data-track="'+id+'">'+name+'</button>').join('');
+ $$('[data-track]').forEach(b=>b.onclick=()=>{const id=b.dataset.track;if(!year){storage.write('chosenSong',id);return playMusic(id)}storage.write('yearSong',yearSong=id);playMusic(newYear.tune())});radioUI()
+}
+// ---- The music player: two of the browser's players behind one name. While one song plays the next is fetched as a whole. Only when it really sounds
+// does the old one fade out under it, so a slow connection is never heard as silence; and what does not arrive leaves the old song playing.
+const track=(()=>{
+ const it=new EventTarget(),name=new WeakMap(),asked=new Map(),here=new Map(),FADE=1500;
+ // An iPhone keeps every player at full volume. There `melt` (newyear.js) plays the end of the old song once more, fading.
+ const soft=(()=>{const a=new Audio();a.volume=.5;return a.volume===.5})();
+ let now=new Audio(),next=new Audio(),loud=.44,turn=0,waiting=false,fading=0,done=()=>{},faded=Promise.resolve(),whole=true,opened=soft;
+ now.preload=next.preload='none';
+ const take=src=>asked.get(src)||asked.set(src,fetch(src).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>here.set(src,URL.createObjectURL(new Blob([b],{type:'audio/mpeg'})))).catch(e=>{asked.delete(src);throw e})).get(src);
+ const lay=(player,src)=>{name.set(player,src);player.muted=false;player.src=whole&&here.get(src)||src};
+ const settle=()=>{clearInterval(fading);fading=0;next.pause();now.volume=loud;done()};
+ // Where nothing is heard yet there is no gap to hide: the song begins at once.
+ function straight(src){turn++;waiting=false;settle();lay(now,src);return now.play().then(()=>true)}
+ async function change(src){
+  if(now.paused||now.ended||!name.has(now))return straight(src);
+  const ask=++turn;waiting=true;let end;
+  try{[,end]=await Promise.all([whole&&take(src),!soft&&it.melt?.(name.get(now)),faded])}catch{if(ask===turn)waiting=false;return false}
+  if(ask!==turn)return false;
+  lay(next,src);next.volume=0;
+  try{await next.play()}catch(e){if(ask!==turn)return false;if(e.name==='NotSupportedError')whole=false;return straight(src)}
+  if(ask!==turn){next.pause();return false}
+  waiting=false;const old=now;[now,next]=[next,now];
+  if(soft){
+   const from=performance.now(),step=()=>{const q=Math.min(1,(performance.now()-from)/FADE);now.volume=loud*Math.sin(Math.min(1,q*1.6)*Math.PI/2);old.volume=loud*Math.cos(q*Math.PI/2);if(q===1)settle()};
+   faded=new Promise(ok=>done=ok);fading=setInterval(step,40);step()
+  }else{end?.(old.currentTime);old.pause()}
+  tell('play');tell('playing');return true
+ }
+ const tell=kind=>{it['on'+kind]?.();it.dispatchEvent(new Event(kind))},again=()=>{now.currentTime=0;now.play().catch(()=>{})};
+ for(const p of [now,next])for(const kind of ['play','playing','pause','ended','timeupdate'])p.addEventListener(kind,()=>{if(p===now)kind==='ended'&&waiting?again():tell(kind)});
+ const show={src:[()=>name.get(now)||'',src=>{turn++;waiting=false;settle();lay(now,src)}],volume:[()=>loud,v=>{loud=v;if(!fading)now.volume=v}],currentTime:[()=>now.currentTime,v=>{now.currentTime=v}],paused:[()=>now.paused],ended:[()=>now.ended],duration:[()=>now.duration],waiting:[()=>waiting]};
+ for(const [key,[get,set]] of Object.entries(show))Object.defineProperty(it,key,{get,set});
+ return Object.assign(it,{change,again,play:()=>now.play(),pause(){turn++;waiting=false;settle();now.pause()},file:src=>take(src).then(()=>here.get(src)),ready:src=>here.has(src),
+  // A phone starts only a player that a tap has opened. The first tap opens the second one too.
+  open(){if(opened)return;opened=true;next.muted=true;next.src='assets/star.mp3';next.play().then(()=>{if(!name.has(next))next.pause()},()=>{})}})
+})(),chime=new Audio('assets/star.mp3');
 // The village opens with this one, or with the song the visitor chose in Settings. Whoever comes to the carol first hears the first carol (carol.js).
 const WELCOME='wish';
 let musicName=storage.read('chosenSong',WELCOME),musicWanted=storage.read('playMusic',true),musicStarted=false;
 if(!songs.some(([id])=>id===musicName))musicName=WELCOME;
-track.preload='none';track.volume=clamp(storage.read('volume',.44));$('#volume').value=track.volume*100;
+track.volume=clamp(storage.read('volume',.44));$('#volume').value=track.volume*100;
 $('#fx').checked=storage.read('effects',true);
-function sound(rate=1){if(!$('#fx').checked)return;let bell=chime.cloneNode();bell.volume=.35;bell.playbackRate=rate;bell.preservesPitch=false;bell.play().catch(()=>{})}
+for(const kind of ['touchend','click','keydown'])addEventListener(kind,()=>{if(musicWanted)track.open()},{passive:true,capture:true});
+const addressOf=song=>'assets/'+(song==='auld'||ofTheYear(song)?'newyear/':'')+song+'.mp3';
+// No chimes in the New Year village: there it is a firework.
+function sound(rate=1){if(!$('#fx').checked)return;if(eve)return void newYear.kit?.ring('boom',.45,.6+rate/2);let bell=chime.cloneNode();bell.volume=.35;bell.playbackRate=rate;bell.preservesPitch=false;bell.play().catch(()=>{})}
 $('#fx').onchange=()=>{storage.write('effects',$('#fx').checked);sound()};
 function radioUI(){
  settingsButton.classList.toggle('on',!track.paused);
  settingsButton.setAttribute('aria-label',track.paused?'Settings':'Settings, music playing');
  $('#pause').textContent=track.paused?'Play music':'Pause music';
- $$('[data-track]').forEach(b=>{b.classList.toggle('selected',b.dataset.track===musicName);b.setAttribute('aria-pressed',String(b.dataset.track===musicName))})
+ const on=musicName==='skyshow'?'sky':musicName;$$('[data-track]').forEach(b=>{const id=b.dataset.track,mine=id===($('[data-track=pages]')&&yearSong==='pages'?'pages':on);b.classList.toggle('selected',mine);b.classList.toggle('onAir',id===on&&!mine);b.setAttribute('aria-pressed',String(mine))})
 }
 // A card greets whoever scratches it: a voice first, then the song its sender chose. Both come from this one player, because a phone lets only a player that a tap has started go on by itself.
-let speaking=false,spoken=false,sings='';
-function newGreeting(){if(speaking)track.pause();speaking=spoken=false;sings=''}
+let speaking=false,spoken=false,sings='',voice='greeting';
+// A New Year card has fireworks and a cheer in place of the voice.
+function newGreeting(year=false){if(speaking)track.pause();speaking=spoken=false;sings='';voice=year?'newyear/hello':'greeting'}
 // True while someone who keeps the music off listens to their card, see #listen in cards.js.
 let onlyListening=false;
 // Asked for with every touch of the cover until it is heard.
 function greet(){
  if(!musicWanted||spoken)return;
- if(!speaking){speaking=true;track.src='assets/greeting.mp3'}
- musicStarted=true;track.play().then(()=>{spoken=true},()=>{})
+ if(track.waiting)return;
+ const begins=speaking?track.play():track.change('assets/'+voice+'.mp3');
+ speaking=musicStarted=true;begins.then(ok=>{if(ok!==false)spoken=true},()=>{})
 }
 function singAfter(song){
  if(!musicWanted)return;
  greet();if(!speaking)return playMusic(song);
- sings=musicName=song;radioUI()
+ sings=musicName=song;track.file(addressOf(song)).catch(()=>{});radioUI()
 }
-function playMusic(song=musicName){
+// `anew`: from its beginning, also when it is the song that plays. Tells whether it is heard.
+function playMusic(song=musicName,anew=false){
  speaking=false;musicStarted=true;musicWanted=true;musicName=song;storage.write('playMusic',!onlyListening);
- if(!track.src.endsWith('/'+song+'.mp3'))track.src='assets/'+song+'.mp3';
- track.play().catch(()=>{});radioUI()
+ const file=addressOf(song),heard=anew||track.waiting||track.src!==file?track.change(file):track.play();radioUI();return heard.then(ok=>ok!==false,()=>false)
 }
+const after=list=>list[(list.findIndex(([id])=>id===musicName)+1)%list.length][0],following=()=>eve?yearSong==='pages'?newYear.tune():after(yearSongs):after(songs);
+// The next song is fetched during the last seconds of this one. The songs of the New Year village flow into each other; those of Christmas end first. The carols follow their films.
+track.ontimeupdate=()=>{
+ const left=track.duration-track.currentTime;if(!(left<10)||speaking||track.waiting||musicName==='skyshow'||!eve&&carol.here())return;
+ const song=following();track.file(addressOf(song)).then(()=>{if(eve&&musicWanted&&!track.waiting&&!track.paused&&track.duration-track.currentTime<1.8)playMusic(song,true)},()=>{})
+};
 track.onplay=track.onpause=radioUI;track.onended=()=>{
- if(!speaking)return playMusic(carol.next?.()||songs[(songs.findIndex(([id])=>id===musicName)+1)%songs.length][0]);
+ if(!speaking){const song=!eve&&carol.next?.()||following();if(!track.ready(addressOf(song)))track.again();return void playMusic(song,true)}
  speaking=false;radioUI();if(sings||!pop.open)playMusic(sings||musicName)
 };
 $('#pause').onclick=()=>{onlyListening=false;if(track.paused)playMusic();else{musicWanted=false;storage.write('playMusic',false);track.pause()}};
 $('#volume').oninput=e=>{track.volume=+e.target.value/100;storage.write('volume',track.volume)};
-$$('[data-track]').forEach(b=>b.onclick=()=>{storage.write('chosenSong',b.dataset.track);playMusic(b.dataset.track)});radioUI();
+songList(false);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)track.pause();else if(musicStarted&&musicWanted)playMusic()});
 function clock(){
- const t=new Date(),left=new Date(2026,11,25)-t;
+ const t=new Date(),left=(eve?new Date(2027,0,1):new Date(2026,11,25))-t;
  let n=Math.ceil(left/1000);
- $('#until').textContent=n>0?'Christmas in':festive()?'Merry Christmas!':'Happy holidays!';
+ $('#until').textContent=n>0?(eve?'New Year in':'Christmas in'):eve?'Happy New Year 2027!':festive()?'Merry Christmas!':'Happy holidays!';
  $('#clock').textContent=n>0?(n>=86400?Math.floor(n/86400)+'d ':'')+[Math.floor(n/3600)%24,Math.floor(n/60)%60,n%60].map(v=>String(v).padStart(2,'0')).join(' : '):''
  // At midnight the village changes its look for Christmas, and back again after 31 December. Someone in the middle of a round, a song or a card is left in peace.
- if(xmas!==festive()&&at===0&&!pop.open&&book.hidden&&game.hidden&&settings.hidden&&track.paused)location.reload()
+ if(!eve&&xmas!==festive()&&at===0&&!pop.open&&book.hidden&&game.hidden&&settings.hidden&&track.paused)location.reload()
 }
 // Day and night. villageTime (index.html) follows the clock until the visitor chooses; the choice is then kept.
-const moonIcon='M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z',sunIcon='M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10M12 1v2M12 21v2M1 12h2M21 12h2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4';
 let shownSky;
 function showSky(){
  const time=villageTime();if(time===shownSky)return;shownSky=time;
- const night=time==='night',next=night?'Day mode':'Night mode';
+ const night=time==='night';
  document.documentElement.dataset.time=time;$('#nightMode').checked=night;
  paint(squarePicture(time));firstView.then(()=>{paint(night?'market':'market-day');if(!night)paint('hills-day')});
- $('#sky span').textContent=next;$('#sky').setAttribute('aria-label',next);$('#sky path').setAttribute('d',night?sunIcon:moonIcon);
  scene?.daylight?.(!night)
 }
-upright.addEventListener('change',()=>paint(squarePicture(shownSky)));
+upright.addEventListener('change',()=>{if(!eve)paint(squarePicture(shownSky))});
 function chooseSky(time){storage.write('sky',time);showSky()}
-$('#sky').onclick=()=>chooseSky(shownSky==='night'?'day':'night');
 $('#nightMode').onchange=e=>chooseSky(e.target.checked?'night':'day');
 
 let seed=431;const rnd=()=>((seed=seed*16807%2147483647)-1)/2147483646;
@@ -141,7 +194,7 @@ function resizeSnow(){
  flakes=Array.from({length:Math.min(430,Math.ceil(innerWidth*innerHeight/2900)+90)},()=>{const near=rnd()**2.4;return {x:rnd()*innerWidth,y:rnd()*innerHeight,near,s:.7+near*3.9,a:.4+rnd()*.5-near*.12}})
 }
 function drawSnow(t){
- if(t-prev>31&&!document.body.classList.contains('indoors')){
+ if(t-prev>31&&!eve&&!document.body.classList.contains('indoors')){
   let dt=Math.min(54,t-prev);prev=t;ctx.clearRect(0,0,innerWidth,innerHeight);ctx.fillStyle='#fffcf6';
   const wind=Math.sin(t*.00023)*.022+Math.sin(t*.00071)*.013,falling=Math.ceil(flakes.length*snowfall);
   for(let i=0;i<falling;i++){
@@ -162,7 +215,7 @@ let won=new Set(storage.read('delivered',[]).filter(i=>houses[i]));
 let perfect=new Set(storage.read('bullseyes',[]).filter(i=>won.has(i)));
 let gold=false;
 let scene,phase='menu',selected=-1,round=0,run=0,playerSpeed=storage.read('slow',false)?0.55:1;
-function tick(){clock();showSky()}
+function tick(){clock();if(!eve)showSky()}
 tick();setInterval(tick,1000);
 let aiming={t:0,period:2300,position:0,center:0,width:0};
 const intro=$('#journey'),game=$('#game'),book=$('#make'),helpButtons=$$('[data-help]');
@@ -190,10 +243,12 @@ function help(){
  $('#gotIt').onclick=()=>{closePop();if(game.hidden)startGame()}
 }
 helpButtons.forEach(b=>b.onclick=help);$('#score').onclick=progress;
-function makeCard(){if(pop.open)closePop();if(friends&&!invitation)api().catch(()=>{});book.hidden=false;intro.inert=true;game.inert=true;document.body.classList.add('writing');book.scrollTop=0;if(scene)scene.pause(true)}
-function leaveBook(){hush();book.hidden=true;intro.inert=!game.hidden;game.inert=false;document.body.classList.remove('writing');if(scene&&!game.hidden)scene.pause(false)}
+// The page of the makers holds one of them at a time: the card, the calendar or the recap video.
+function makeCard(){dressMaker();drawCard();if(friends&&!invitation)api().catch(()=>{});openBook('card')}
+function openBook(desk){if(pop.open)closePop();book.dataset.desk=desk;book.hidden=false;intro.inert=true;game.inert=true;document.body.classList.add('writing');book.scrollTop=0;if(scene)scene.pause(true)}
+function leaveBook(){hush();book.hidden=true;intro.inert=!game.hidden;game.inert=false;document.body.classList.remove('writing');if(scene&&!game.hidden)scene.pause(false);document.dispatchEvent(new Event('deskleft'))}
 function home(){
- if(pop.open)closePop();if(!book.hidden){leaveBook();return}if(game.hidden){travel(0);return}
+ if(pop.open)closePop();if(!book.hidden){leaveBook();return}if(game.hidden){eve?newYear.go('beach'):travel(0);return}
  run++;game.hidden=true;intro.inert=false;document.body.classList.remove('playing');phase='menu';if(scene)scene.pause(true)
 }
 $('#home').onclick=home;$('#exit').onclick=home;

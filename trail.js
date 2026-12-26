@@ -17,6 +17,7 @@ const quotes={1:'Delicious! Your bakery gift is packed.',2:'The tower is ringing
 function musicStart(song){if(musicWanted&&track.paused)playMusic(song||(carol.here()?carol.song():musicName))}
 // Takes the name of a chapter or its place on the trail.
 function travel(to){
+ if(eve)newYear.leave();
  let n=stops[to]??to;stay();
  if(pop.open)closePop();if(!book.hidden)leaveBook();if(!game.hidden)home();
  if(n<0||n>lastStop)n=0;
@@ -44,6 +45,8 @@ function nextStop(){
  travel(at?at+1:allFound()||cardWaiting()?'post':localGiftCount()||!carolAhead()?nextGift():1)
 }
 advance.onclick=nextStop;
+// On the square the large button leads into the hunt; the arrow at the right leads to the next page, there as everywhere.
+const onward=$('#onward');$('span',onward).textContent=chapters[1].dataset.label;onward.setAttribute('aria-label',chapters[1].dataset.label+', next page');onward.onclick=()=>travel(1);
 $$('[data-go]').forEach(b=>b.onclick=()=>travel(b.dataset.go));
 $('#panorama').onclick=e=>{
  if(e.target.closest('.place'))return;
@@ -81,12 +84,12 @@ function progressText(){
  $('#found').textContent=count+' / '+souvenirs.length;
  $('#unlock').textContent=!waiting?'Make a card':last?'Open my last card':'Open Santa’s card';
  $('#chest').setAttribute('aria-label',!waiting?'Open my card again':last?'Open my last card':'Open Santa’s card');
- $('#makeNote').textContent=earn?'Send it to a friend. When they open it, you earn the last card.':'Make it yours, then share it with someone you love.';
+ $('#makeNote').textContent=eve?'Your friend breaks the seal and finds your picture and your wish.':earn?'Send it to a friend. When they open it, you earn the last card.':'Make it yours, then share it with someone you love.';
  // The square says what the village is for, and offers one way in.
  const start=at===0,goal=$('#goal');goal.hidden=!start;advance.classList.toggle('start',start);$('span',advance).classList.toggle('button',start);
  goal.textContent=eligible?'You found every gift':count?count+' of '+souvenirs.length+' gifts found':'Find seven gifts to open Santa’s card';
  $('span',advance).textContent=start?(waiting?last?'Open my last card':'Open Santa’s card':eligible?'Make a card':count?'Find the next gift':'Start the gift hunt'):at===lastStop?'Back to the square':guest&&at===stops.carol?'Explore the village':(collected.has(+chapters[at]?.dataset.gift)?'Next · ':'')+(chapters[at+1]?.dataset.label||'Next');
- advance.classList.toggle('end',at===lastStop||guest&&at===stops.carol);advance.classList.toggle('aside',at===stops.carol);
+ advance.classList.toggle('end',at===lastStop||guest&&at===stops.carol);
  document.dispatchEvent(new Event('earned'))
 }
 function winGift(n){
@@ -105,7 +108,7 @@ function winGift(n){
 let goldTold=storage.read('goldTold',false),telling=0,lineSaid=false,drawn=false;
 function tellLast(){
  clearTimeout(telling);if(!gold||goldOpened)return;
- const gift=chapters[at]?.dataset.gift,busy=!drawn||pop.open||!book.hidden||!game.hidden||!settings.hidden||opening||moving||document.hidden,puzzle=at===stops.carol||gift&&!collected.has(+gift);
+ const gift=chapters[at]?.dataset.gift,busy=eve||!drawn||pop.open||!book.hidden||!game.hidden||!settings.hidden||opening||moving||document.hidden,puzzle=at===stops.carol||gift&&!collected.has(+gift);
  // At the Post Office the words of the page say it as well, where the line would lie on the button.
  if(!busy&&(puzzle||goldTold)&&!lineSaid){lineSaid=true;if(at!==lastStop)notice('Your friend opened your card! Your last card is at the Post Office.')}
  if(goldTold&&lineSaid)return;
@@ -165,8 +168,8 @@ const flight = (()=>{
   const mark=(x,y,size=rest)=>({x:x*w,y:y*h,w:size});
   // Neighbours sit on opposite sides, so the sleigh keeps crossing the page. At the carol he hovers between the top bar and the title.
   const places={
-   square:mark(compact?.68:square?.787:.765,compact?.395:short?.249:square?.284:.222,hero),
-   carol:mark(compact?.86:short?.25:.87,compact?.925:short?.13:(68+h*.275)/2/h,compact||short?rest*.8:Math.min(rest*.8,(h*.275-88)*1.5)),bakery:mark(.153,compact?.925:.724),evergreen:mark(.84,compact?.365:.65,compact?rest*.85:rest),
+   square:mark(compact?.68:square?.787:.765,compact?(twoVillages()?h<600?.43:h<780?.412:.395:.395):short?.249:square?.284:.222,hero),
+   carol:mark(compact?.84:short?.25:.87,compact?.335:short?.13:(68+h*.275)/2/h,compact||short?rest*.8:Math.min(rest*.8,(h*.275-88)*1.5)),bakery:mark(.153,compact?.925:.724),evergreen:mark(.84,compact?.365:.65,compact?rest*.85:rest),
    flight:mark(.50,.504,Math.min(w*.68,h*.51)),match:mark(.154,compact?.88:.72),
    seek:mark(.86,compact?.375:.27,rest*.85),tower:mark(.154,compact?.825:.73),
    toys:mark(.846,compact?.825:.70),post:mark(.155,compact?.925:.7)
@@ -290,7 +293,7 @@ function scrollScene(){
  const nearest=Math.round(t);
  if(nearest!==at){
   at=nearest;
-  $('#flightLink').hidden=$('#sky').hidden=at!==0;snowfall=at===0?1:.4;
+  $('#flightLink').hidden=onward.hidden=at!==0;snowfall=at===0?1:.4;
   // The way home shows everywhere but at home.
   if(at===0&&document.activeElement===$('#overview'))advance.focus({preventScroll:true});$('#overview').hidden=at===0;
   document.body.classList.toggle('indoors',chapters[at].classList.contains('inside'));
@@ -315,7 +318,7 @@ for(const kind of ['pointerup','touchend','click','keydown'])addEventListener(ki
  if(game.hidden&&book.hidden&&!pop.open&&(kind!=='keydown'||carol.here())&&!e.target.closest?.('#settings,#settingsButton,.carols'))musicStart()
 },{capture:true,passive:true});
 addEventListener('keydown',e=>{
- if(!game.hidden||pop.open||!book.hidden||e.target.matches('input,textarea,select,video'))return;
+ if(eve||!game.hidden||pop.open||!book.hidden||e.target.matches('input,textarea,select,video'))return;
  if(['ArrowDown','ArrowUp','PageDown','PageUp','Home','End'].includes(e.key)){
   e.preventDefault();travel(e.key==='End'?lastStop:e.key==='Home'?0:clamp(at+(['ArrowDown','PageDown'].includes(e.key)?1:-1),0,lastStop))
  }
@@ -453,11 +456,14 @@ async function thankSender(code){
 // A friend's card, under a scratch cover.
 function openWish(note,code=''){
  const text=(value,most)=>typeof value==='string'?value.slice(0,most):'';
- return unwrap({to:text(note.to,30),from:text(note.name,30),message:text(note.wish,156),theme:colour(note.theme),song:note.song},'receive',code)
+ // A card brings its reader to the village it was made in.
+ if((note.theme===YEAR)!==eve)newYear.visit(note.theme===YEAR);
+ return unwrap({to:text(note.to,30),from:text(note.name,30),message:text(note.wish,156),theme:colour(note.theme),song:note.song,photo:pictureNo(note.photo)},'receive',code)
 }
 // From the card into the village: past the carol, if there is one that has not been heard yet.
 function explore(){
- backTo=null;closePop();guest=carolAhead();
+ backTo=null;closePop();if(eve)return newYear.go('beach');
+ guest=carolAhead();
  if(guest)return travel('carol');
  musicStart();travel(0)
 }
@@ -468,23 +474,24 @@ setInterval(()=>{if(!document.hidden&&!collected.has(6)&&(at===lastStop||!book.h
 scrollScene();progressText();
 function showGold(){ready.then(()=>{const cover=$('canvas.goldCard');if(cover)goldCover(cover.getContext('2d'))})}
 // A short link opens straight onto the gold card. The first links named their sender instead: there the job is 'wish'.
-async function openCard(id,song,tree,job='card'){
+async function openCard(id,song,tree,job='card',photo=''){
  if(tree)dialog('<h2 class="goldCard">A Christmas tree for you</h2><p role="status">It is arriving…</p>');
+ else if(eve){dialog(letterPage(),'mail');letterSky($('.lights',modal));$('#letter').remove();$('#instant').remove();$('.revealNote').textContent='Your letter is arriving…'}
  else dialog('<div class="reveal"><canvas class="goldCard" width="540" height="675" role="img" aria-label="A gold scratch card"></canvas></div><p class="revealNote" role="status">Your card is arriving…</p>','card');showGold();
- const cover=$('.goldCard');let card,problem;
+ const cover=$('.goldCard')||$('.post27');let card,problem;
  try{card=await office(job,id);await ready}catch(err){problem=err}
  if(!cover.isConnected)return;
  if(card?.theme===TREE&&validTree(unpack(card.wish)))return treePrint(unpack(card.wish),true);
- if(card)return openWish({...card,song:cardSongs[song]},job==='wish'?id:card.code);
+ if(card)return openWish({...card,song:songsOf(card.theme)[song],photo},job==='wish'?id:card.code);
  dialog('<h2>'+(problem?'Post office offline':'Your '+(tree?'tree':'card')+' is on its way')+'</h2><p>'+(problem?problem.message:'We couldn’t find it yet. Try again in a moment, or ask your friend to send the link again.')+'</p><button class="button" id="askAgain">Try again</button><br><button class="textBtn" id="lookAround">Explore the village</button>');
- $('#askAgain').onclick=()=>openCard(id,song,tree,job);$('#lookAround').onclick=explore
+ $('#askAgain').onclick=()=>openCard(id,song,tree,job,photo);$('#lookAround').onclick=explore
 }
-// The eight letters name the card. A figure after them is the song that was chosen for it, see cardSongs.
+// The eight letters name the card. A figure after them is the song that was chosen for it, see songsOf in cards.js. A second one is the picture of a New Year card, see letter.js.
 // Apps such as Instagram may put words of their own before or after it.
-const shortCard=/[?&]([A-HJ-NP-Z2-9]{8})([1-8]?)=?(?:&|$)/i,shortLink=location.search.match(shortCard);
+const shortCard=/[?&]([A-HJ-NP-Z2-9]{8})(\d?)(\d?)=?(?:&|$)/i,shortLink=location.search.match(shortCard);
 // The words of the app are then taken out of the address, or everything that is shared from there would carry them on.
 {const words=location.search.slice(1).split('&'),own=words.filter(w=>!/^(utm_\w+|fbclid|igshid)=/.test(w));if(own.length<words.length)history.replaceState(history.state,'',location.pathname+(own.length?'?'+own.join('&'):'')+location.hash)}
-if(shortLink)addEventListener('DOMContentLoaded',()=>openCard(shortLink[1].toUpperCase(),shortLink[2],/&tree\b/.test(location.search)));
+if(shortLink)addEventListener('DOMContentLoaded',()=>openCard(shortLink[1].toUpperCase(),shortLink[2],/&tree\b/.test(location.search),'card',shortLink[3]));
 const inbound=new URLSearchParams(location.search).get('join');
 if(inbound&&/^[a-z0-9]{6}$/i.test(inbound))addEventListener('DOMContentLoaded',()=>{
  let note=null;

@@ -3,8 +3,8 @@ const grove=$('#branches'),tray=$('#garlands');
 const ornamentNames=['Gold star','Ruby bauble','Red bow','Candy cane','Snowflake','Golden bell'];
 const ornamentWidths=[.27,.164,.21,.18,.17,.173];
 let atlasImage,winterScene,firTree;
-firstView.then(()=>$('img',grove).src=art('fir-tree'));
-const treeReady=firstView.then(()=>Promise.all([bring('ornaments').then(i=>atlasImage=i),bring('night').then(i=>winterScene=i),bring('fir-tree').then(i=>firTree=i),ready]));
+christmasView.then(()=>$('img',grove).src=art('fir-tree'));
+const treeReady=christmasView.then(()=>Promise.all([bring('ornaments').then(i=>atlasImage=i),bring('night').then(i=>winterScene=i),bring('fir-tree').then(i=>firTree=i),ready]));
 const validTree=items=>Array.isArray(items)&&items.length<=36&&items.every(o=>Array.isArray(o)&&o.length===3&&Number.isInteger(o[0])&&o[0]>=0&&o[0]<6&&o.slice(1).every(n=>Number.isInteger(n)&&n>=0&&n<=1000));
 const savedTree=storage.read('tree',[]);
 let hung=validTree(savedTree)?savedTree:[],drag=null;
@@ -120,7 +120,7 @@ function treeDetails(items){
  return {card:packed&&{name:'Tree',to:'',wish:packed,theme:TREE},image:()=>{const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1350;paintTree(canvas,items);return canvas},title:'My Christmas tree',text:'Here’s my Christmas tree. Come decorate yours!',url:u.href}
 }
 async function treePrint(items,received){
- await treeReady;
+ toChristmas?.();await treeReady;
  dialog('<canvas id="treePrint" width="1080" height="1350" aria-label="Decorated Christmas tree"></canvas><div class="actions"><button class="button" id="sendTree"></button><button id="saveTree" class="textBtn">Save image</button></div><div class="socials"></div>','treePrint');
  const canvas=$('#treePrint');paintTree(canvas,items);
  $('#saveTree').onclick=()=>downloadCanvas(canvas,'My-Christmas-Tree.png');
