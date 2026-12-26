@@ -22,14 +22,9 @@ let eve=asked||(()=>{
 })();
 const art=name=>'assets/'+(/^beach/.test(name)?'newyear/':xmas&&/^(square|night|forest|market|rooms|hills)/.test(name)?'xmas/':'')+name+'.webp';
 function dress(){const l=document.documentElement.classList;l.toggle('eve',eve);l.toggle('xmas',xmas&&!eve);document.querySelector('meta[name=theme-color]').content=eve?'#0a1546':xmas?'#38040a':'#061639'}dress();
-// Day or night: the visitor's own choice, or their clock until they choose. This runs first so only one picture is loaded.
-function villageTime(){
- let chosen;try{chosen=JSON.parse(localStorage.getItem('soulx26-sky'))}catch{}
- const hour=new Date().getHours();return ['day','night'].includes(chosen)?chosen:hour>=6&&hour<18?'day':'night'
-}
-// The square has a wide picture and a tall one for upright screens, each by night and by day.
-const upright=matchMedia('(max-aspect-ratio:9/10)'),squarePicture=time=>'square'+(upright.matches?'-tall':'')+(time==='day'?'-day':''),beachPicture=()=>'beach'+(upright.matches?'-tall':'');
-(time=>{const root=document.documentElement,link=document.createElement('link'),name=eve?beachPicture():squarePicture(time);root.dataset.time=time;link.rel='preload';link.as='image';link.fetchPriority='high';link.href=art(name);link.onerror=()=>root.dataset.lost=name;document.head.append(link);root.style.setProperty('--'+name,'url("'+link.href+'")')})(villageTime())
+// The square has a wide picture and a tall one for upright screens. This runs first so only one of them is loaded.
+const upright=matchMedia('(max-aspect-ratio:9/10)'),squarePicture=()=>'square'+(upright.matches?'-tall':''),beachPicture=()=>'beach'+(upright.matches?'-tall':'');
+(()=>{const root=document.documentElement,link=document.createElement('link'),name=eve?beachPicture():squarePicture();link.rel='preload';link.as='image';link.fetchPriority='high';link.href=art(name);link.onerror=()=>root.dataset.lost=name;document.head.append(link);root.style.setProperty('--'+name,'url("'+link.href+'")')})()
 // A picture lost on the way is asked for again, up to three times.
 document.addEventListener('error',e=>{const i=e.target,n=+i.dataset?.again||0;if(i.tagName!=='IMG'||n>2)return;i.dataset.again=n+1;setTimeout(()=>i.src=i.getAttribute('src').split('?')[0]+'?'+(n+1),700*(n+1))},true)
 </script><link rel="preload" href="assets/sleigh.webp" as="image"><link rel="preload" href="assets/gloock.woff2" as="font" type="font/woff2" crossorigin>
@@ -64,7 +59,7 @@ document.addEventListener('error',e=>{const i=e.target,n=+i.dataset?.again||0;if
 <div class="player"><button id="pause" class="button">Play music</button><label class="volume"><svg aria-hidden="true"><use href="#i-speaker"/></svg><input id="volume" aria-label="Volume" type="range" min="0" max="100" value="44"></label></div>
 <div id="songs" role="group" aria-label="Songs"></div>
 <label class="switch"><input type="checkbox" id="fx" checked> Sound effects</label>
-<label class="switch" id="nightSwitch"><input type="checkbox" id="nightMode"> Night mode</label>
+
 <p class="handle">@buildwithsoulx</p>
 </section>
 </header>
@@ -184,6 +179,7 @@ document.addEventListener('error',e=>{const i=e.target,n=+i.dataset?.again||0;if
   <div class="deeds"><button id="push" class="button">Give it a push</button></div>
  </section>
  <section class="night" id="promise" data-label="Fly lanterns">
+  <canvas id="soaring" aria-hidden="true"></canvas>
   <div class="tale"><h2>Fly your lanterns</h2><p id="lampNote" role="status"></p></div>
   <div id="lamp"><textarea id="vow" maxlength="70" rows="3" aria-label="Your wish for 2027" placeholder="Write your own wish"></textarea></div>
   <div id="ideas" role="group" aria-label="Ideas for a wish"></div>
@@ -194,8 +190,8 @@ document.addEventListener('error',e=>{const i=e.target,n=+i.dataset?.again||0;if
  <section class="night" id="pappanji" data-label="Burn the Pappanji">
   <div class="tale"><h2>Burn the Pappanji</h2><p id="fireNote" role="status"></p></div>
   <canvas id="effigy" aria-hidden="true"></canvas><button id="straw" aria-label="The Pappanji"></button>
-  <div id="slips"><div class="ideas" role="group" aria-label="What should go with 2026?"></div><div class="write"><input id="own" maxlength="24" placeholder="Write your own note" aria-label="Your own note" enterkeyhint="done" autocomplete="off"><button id="pin" type="button">Pin it</button></div></div>
-  <div class="deeds"><button id="feed" class="button"></button></div>
+  <div id="slips"><div class="write"><input id="own" maxlength="24" placeholder="Write your own note" aria-label="Your own note" enterkeyhint="done" autocomplete="off"><button id="pin" type="button">Pin it</button></div></div>
+  <div class="deeds"><button id="feed" class="button"></button><button id="unpin" class="textBtn" aria-label="Take the last note off" hidden>Undo</button></div>
  </section>
  <section class="night" id="fireworks" data-label="Fireworks in Dubai and Sydney">
   <canvas id="theatre" aria-hidden="true"></canvas><div id="count27" aria-hidden="true" hidden><b></b><span></span></div>

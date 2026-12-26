@@ -302,18 +302,17 @@ void main(){
  // ---- The Pappanji, the old man of straw who stands for the year that ends. He burns from the feet up, with every note that was pinned on him,
  // on the beach of Fort Kochi, with fireworks behind him. There are two of him, and they take turns.
  (()=>{
-  const canvas=$('#effigy'),body=$('#straw'),note=$('#fireNote'),slips=$('#slips'),ideas=$('.ideas',slips),own=$('#own'),feed=$('#feed');
-  const W=300,H=416,CW=450,CH=624,things=['Late nights','Excuses','Old grudges','Self-doubt','Screen time','Bad habits','Worry'],spark=glowing('255,150,50','255,240,190'),ember=glowing('255,90,30','255,190,90');
+  const canvas=$('#effigy'),body=$('#straw'),note=$('#fireNote'),slips=$('#slips'),own=$('#own'),feed=$('#feed'),undo=$('#unpin'),page=canvas.parentNode;
+  const W=300,H=416,CW=450,CH=624,spark=glowing('255,150,50','255,240,190'),ember=glowing('255,90,30','255,190,90');
   // Where notes hold on each of them: not on his face, not on the board, and on his beard only when the rest is full.
   const men=[{name:'pappanji-robe',bones:'bones-robe',body:[52,132,250,346],face:[84,0,186,112],beard:[108,112,186,192]},{name:'pappanji',bones:'bones',body:[8,122,292,350],face:[84,0,208,110],beard:[112,108,190,196]}];
   let who=0,pinned=[],pen,w=0,h=0,k=1,figure,bones,spots=[],fell=0,man,cinder,when,order,shape,state='whole',burnt=0,lasted=0,scorched=9,fuel=0,flames=[],running=0,last=0,box={x:0,y:0,s:1,c:0},behind=null,before=null,scene='',asked=0,next=0,popped=0;
-  function add(text){const b=document.createElement('button');b.type='button';b.textContent=text;b.setAttribute('aria-pressed','false');b.onclick=()=>pin(b,b.getAttribute('aria-pressed')!=='true');return b}
-  ideas.append(...things.map(add));
-  function pin(b,on){const text=b.textContent;b.setAttribute('aria-pressed',String(on));pinned=on?[...pinned,text]:pinned.filter(t=>t!==text);if(on){sound(1.1);popped=performance.now()}dress();say();if(on&&!reduced)go();else draw()}
+  function changed(){dress();say();draw()}
   function write(){
-   const text=own.value.trim().replace(/\s+/g,' ');own.value='';if(!text)return;let b=$$('button',ideas).find(b=>b.textContent.toLowerCase()===text.toLowerCase());
-   if(!b){b=add(text);b.mine=true;ideas.prepend(b);ideas.scrollLeft=0}if(b.getAttribute('aria-pressed')!=='true')pin(b,true)
+   const text=own.value.trim().replace(/\s+/g,' ');own.value='';if(!text||pinned.some(t=>t.toLowerCase()===text.toLowerCase()))return;
+   pinned.push(text);sound(1.1);popped=performance.now();changed();if(!reduced)go()
   }
+  undo.onclick=()=>{pinned.pop();changed();if(!pinned.length)own.focus({preventScroll:true})};
   own.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();write()}};$('#pin').onclick=()=>{write();own.focus({preventScroll:true})};
   // Places for notes, each one as far as it can be from those before.
   function place(){
@@ -343,8 +342,10 @@ void main(){
   function size(){
    w=canvas.clientWidth;h=canvas.clientHeight;if(!w)return;pen=fit(canvas);k=canvas.width/w;
    // He stands between the words above and the notes below. On wide screens all that is beside him.
-   const away=slips.hidden;slips.hidden=false;const beside=w>h&&h<=600,wide=w>h&&!beside,foot=beside?h*.86:wide?h*.85:slips.offsetTop-8,tale=$('.tale',canvas.parentNode),head=beside?h*.24:wide?h*.1:tale.offsetTop+(h>w?112:h*.15);slips.hidden=away;
+   const away=slips.hidden;slips.hidden=false;const beside=w>h&&h<=600,wide=w>h&&!beside,tale=$('.tale',page),foot=beside?h*.86:wide?h*.85:slips.offsetTop-10,head=beside?h*.24:wide?h*.1:tale.offsetTop+(h>w?tale.offsetHeight+10:h*.15);slips.hidden=away;
    const s=Math.min((foot-head)/(H-14),w*1.02/W),c=wide?w*.69:w/2;box={s,c,x:c-W*s/2,y:foot-H*s};Object.assign(body.style,{left:box.x+'px',top:box.y+'px',width:W*s+'px',height:H*s+'px'});
+   // On a phone the view comes nearer when the fire is lit, into the room that the field for notes leaves.
+   const room=h>w?clamp(feed.parentNode.offsetTop-14-foot,0,90):0;page.style.setProperty('--foot',foot+'px');page.style.setProperty('--drop',room+'px');page.style.setProperty('--near',1+room/(foot-head));
    // Behind him the beach of Fort Kochi: the nets with their lamps, the sea, the port on the other side. Before him the crowd.
    const tall=h>w,ask=++asked,name=tall?'fort-tall':'fort',shore=tall?.52:.71;
    photo(name).then(p=>{if(ask!==asked)return;scene=name;behind=sprite(canvas.width,canvas.height,g=>{
@@ -406,8 +407,8 @@ void main(){
   const go=since=>{if(!running&&!reduced){last=since||performance.now();running=requestAnimationFrame(frame)}};
   const count=n=>n+(n===1?' note':' notes');
   function say(){
-   const n=pinned.length;note.textContent=state==='gone'?(n?'2026 is ash, and so '+(n>1?'are your '+count(n)+'.':'is your note.'):'2026 is ash. Make room for the new year.'):state==='burning'?'Tap him to feed the fire.':n?count(n)+(n>1?' are':' is')+' pinned on him. '+(n>1?'They all burn':'It burns')+' with him.':'Pin on him what should go with 2026, as many notes as you like.';
-   feed.textContent=state==='gone'?'Build the next one':state==='burning'?'Feed the fire':'Light the fire';slips.hidden=state!=='whole';body.hidden=state!=='burning';
+   const n=pinned.length;note.textContent=state==='gone'?(n?'2026 is ash, and so '+(n>1?'are your '+count(n)+'.':'is your note.'):'2026 is ash. Make room for the new year.'):state==='burning'?'Tap him to feed the fire.':n?count(n)+' pinned. '+(n>1?'They burn':'It burns')+' with him.':'Pin on him what should go with 2026.';
+   feed.textContent=state==='gone'?'Build the next one':state==='burning'?'Feed the fire':'Light the fire';slips.hidden=state!=='whole';undo.hidden=state!=='whole'||!n;page.classList.toggle('near',state!=='whole');body.hidden=state!=='burning';
    if(newYear.at?.()==='pappanji')hear()
   }
   // The crowd, the fireworks over the town, and the fire, which roars when it is fed.
@@ -422,18 +423,89 @@ void main(){
   function dressed(){
    const {name,bones:frame}=men[who],now=who;return Promise.all([photo(name),photo(frame).catch(()=>null)]).then(([a,b])=>{if(now!==who)return;figure=a;bones=b;place();dress();draw()},()=>{})
   }
-  function again(){who=(who+1)%men.length;figure=man=null;pinned=[];for(const b of $$('button',ideas))if(b.mine)b.remove();else b.setAttribute('aria-pressed','false');state='whole';flames=[];say();draw();dressed()}
+  function again(){who=(who+1)%men.length;figure=man=null;pinned=[];state='whole';flames=[];say();draw();dressed()}
   feed.onclick=()=>{if(state==='gone')return again();if(!man)return;write();if(state==='whole'){fuse();state='burning';burnt=.02;fuel=.03;lasted=0;scorched=9;next=performance.now()+400;say();ring('boom',.6,.8);go();if(reduced)draw();return}stoke()};
   body.onclick=()=>{if(state==='burning')stoke()};
   newYear.pappanji={gleam,fire:()=>[burnt,lasted],pinned:()=>pinned,who:()=>man?men[who].name:'',behind:()=>behind?scene:'',stands:()=>({left:box.x,right:box.x+W*box.s,top:box.y+14*box.s,bottom:box.y+H*box.s})};
   acts.pappanji={size,come(){newYear.kit.ground();if(!w)size();if(!figure)dressed();document.fonts.load('700 13px Yomogi').then(()=>{if(state==='whole'){dress();draw()}}).catch(()=>{});say();if(state==='whole')welcome();else go()},leave(){newYear.kit.crowd.hush()}};say()
  })();
 
+ // ---- A lantern on its way. The view draws back: it gets smaller with the wish on it, those sent before it come into sight at its sides, and all of them drift up
+ // to their places in the sky, among balloons and fireworks. The page comes back after some seconds, or at a tap; the lanterns fly on behind it.
+ const flight=(()=>{
+  const canvas=$('#soaring'),page=canvas.parentNode,view=$('#eve'),TINTS=[['255,214,120','214,138,28'],['250,250,255','150,160,205'],['92,140,255','22,40,140'],['255,120,104','160,28,40']];
+  const glow=glowing('255,150,60','255,214,150'),ease=q=>(q=clamp(q),q<.5?4*q**3:1-(2-2*q)**3/2),mix=(a,b,q)=>a+(b-a)*q;
+  let pen,w=0,h=0,crew=[],balls=[],from=0,back=0,last=0,running=0,landed=null,lamp=null,skins=null,shots=[];
+  // The paper of the lantern on the page, lit, with the wish as it stood there.
+  async function paper(text,wide,font){
+   const [dull,bright]=await Promise.all([photo('lantern'),photo('lantern-lit')]),q=Math.min(2,720/wide,(devicePixelRatio||1)*1.2),H=wide*950/840;
+   return sprite(Math.round(wide*q),Math.round(H*q),g=>{
+    g.scale(q,q);g.drawImage(dull,0,0,wide,H);g.drawImage(bright,0,0,wide,H);g.font='700 '+font+'px Yomogi, cursive';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#2c0f04';
+    const room=wide*.66-8,lines=[''];
+    for(const word of text.split(' ')){const line=lines.at(-1),more=line?line+' '+word:word;if(g.measureText(more).width<=room){lines[lines.length-1]=more;continue}if(line)lines.push('');for(const c of word){if(g.measureText(lines.at(-1)+c).width>room)lines.push('');lines[lines.length-1]+=c}}
+    lines.slice(0,6).forEach((l,i)=>g.fillText(l,wide/2,H*.27+6+font*1.24*(i+.5)))
+   })
+  }
+  // Four balloons, lit from the upper left, with the light of the lanterns at the lower right.
+  const make=()=>TINTS.map(([light,dark])=>sprite(180,220,g=>{
+   const body=new Path2D('M90 8C136 8 166 44 166 92C166 142 124 186 90 200C56 186 14 142 14 92C14 44 44 8 90 8Z'),skin=g.createRadialGradient(62,56,6,92,96,118);
+   skin.addColorStop(0,'rgba(255,255,255,.96)');skin.addColorStop(.16,'rgba('+light+',.96)');skin.addColorStop(.62,'rgba('+light+',.9)');skin.addColorStop(1,'rgba('+dark+',.94)');g.fillStyle=skin;g.fill(body);
+   g.save();g.clip(body);const low=g.createRadialGradient(138,168,4,138,168,70);low.addColorStop(0,'rgba(255,190,110,.5)');low.addColorStop(1,'rgba(255,170,90,0)');g.fillStyle=low;g.fillRect(0,0,180,220);
+   g.translate(58,50);g.rotate(-.6);const shine=g.createRadialGradient(0,0,0,0,0,20);shine.addColorStop(0,'rgba(255,255,255,.9)');shine.addColorStop(1,'rgba(255,255,255,0)');g.scale(.62,1.25);g.fillStyle=shine;g.fillRect(-24,-24,48,48);g.restore();
+   g.fillStyle='rgba('+dark+',1)';g.beginPath();g.moveTo(90,197);g.lineTo(82,212);g.quadraticCurveTo(90,208,98,212);g.closePath();g.fill()
+  }));
+  function balloon(b,now){
+   const wide=b.wide,H=wide*220/180,x=b.x*w+Math.sin(now/1000*b.pace+b.p)*wide*.16,lean=Math.cos(now/1000*b.pace+b.p)*.07;
+   pen.save();pen.translate(x,b.y);pen.rotate(lean);pen.globalAlpha=b.dim;pen.strokeStyle='rgba(235,230,215,.5)';pen.lineWidth=Math.max(.8,wide*.014);pen.beginPath();pen.moveTo(0,H*.46);pen.bezierCurveTo(wide*.12,H*.75,-wide*.14,H*1.02,wide*(.04-lean),H*1.36);pen.stroke();pen.drawImage(skins[b.tint],-wide/2,-H/2,wide,H);pen.restore()
+  }
+  // Where each lantern is after `t` seconds: first the view draws back until all are seen, then they leave for their places, which the sky keeps (newyear.js).
+  function stand(l,i,t){
+   const n=crew.length,mine=i===n-1,least=Math.min(w,h*.62),hold=Math.min(least*[.3,.28,.25][n-1],lamp.wide*.48),near=ease(t/2.9),start=n<3?2.7:4.6,far=ease((t-start)/(back+1.6-start));
+   const size=lamp.wide*(hold/lamp.wide)**near,spread=size/hold,side=i%2?1:-1,gap=Math.min(w*.31,h*.42),X=w*mix(lamp.x/w,.5,near)+(mine?0:side*gap*spread),Y=mix(lamp.y,h*(n===3?.47:.45),near)-h*.011*t*near+(mine?0:(i?-.1:.075)*h*spread);
+   const home=sky.place(l.sky),q=far,sway=Math.sin(t*.8+i*2.1)*near;
+   l.x=mix(X,home.x,q)+sway*size*.1;l.y=mix(Y,home.y,q);l.wide=size*(mine?1:.88)*(home.wide/(size*(mine?1:.88)))**q;l.lean=Math.sin(t*.8+i*2.1+.9)*.055*near;l.home=q>=1
+  }
+  function lantern(l,now,shade){
+   const {x,y,wide}=l,H=wide*950/840,r=wide*1.05,quiver=.36+.05*Math.sin(now/90+l.x)+.04*Math.sin(now/37);
+   pen.save();pen.translate(x,y);pen.rotate(l.lean);pen.globalCompositeOperation='lighter';pen.globalAlpha=quiver*shade;pen.drawImage(glow,-r,H*.3-r,r*2,r*2);pen.globalCompositeOperation='source-over';pen.globalAlpha=shade;pen.drawImage(l.paper,-wide/2,-H/2,wide,H);
+   pen.globalCompositeOperation='lighter';pen.globalAlpha=(quiver+.35)*shade;const f=wide*.17;pen.drawImage(glow,-f,H*.43-f,f*2,f*2);pen.restore()
+  }
+  function frame(now){
+   running=0;if(!crew.length&&!balls.length)return clear();
+   const t=(now-from)/1000,dt=Math.min(.06,(now-last)/1000);last=now;pen.clearRect(0,0,w,h);
+   for(const b of balls)b.y-=b.speed*dt;balls=balls.filter(b=>b.y>-b.wide*2);for(const b of balls)if(!b.front)balloon(b,now);
+   if(crew.length){crew.forEach((l,i)=>stand(l,i,t));for(const l of crew)lantern(l,now,1);if(crew.every(l=>l.home)){for(const l of crew)l.sky.away=false;crew=[]}}
+   for(const b of balls)if(b.front)balloon(b,now);
+   while(shots.length&&t>shots[0][0])shots.shift()[1]();
+   if(landed&&t>back)land();
+   running=requestAnimationFrame(frame)
+  }
+  const clear=()=>{pen?.clearRect(0,0,w,h);view.classList.remove('farther')};
+  // The page is back.
+  function land(){if(!landed)return;const then=landed;landed=null;page.classList.remove('aloft');then()}
+  // Whoever leaves the page finds the lanterns in their places.
+  function stop(){cancelAnimationFrame(running);running=0;for(const l of crew)l.sky.away=false;crew=[];balls=[];shots=[];view.classList.remove('closer');clear();land()}
+  async function go(all,box,font,then){
+   stop();landed=then;
+   const papers=await Promise.all(all.map(l=>paper(l.text,box.width,font))).catch(()=>null);
+   if(!papers||newYear.at()!=='promise'||!eve){view.classList.remove('closer');landed=then;return land()}
+   w=canvas.clientWidth;h=canvas.clientHeight;pen=fit(canvas);skins??=make();const room=canvas.getBoundingClientRect(),n=all.length,many=n===3?15:7,least=Math.min(w,h*.7);
+   lamp={x:box.x-room.x+box.width/2,y:box.y-room.y+box.height/2,wide:box.width};crew=all.map((l,i)=>({sky:l.sky,paper:papers[i]}));for(const l of crew)l.sky.away=true;back=n<3?5.2:9.8;
+   // They come up from below, the nearer the larger and the faster, most of them at the sides.
+   balls=Array.from({length:many},(_,i)=>{const d=some(.55,1),q=(i*.618+.13)%1,x=q<.5?.03+q*.62:.66+(q-.5)*.62;return {x,front:d>.93,dim:.72+.26*d,wide:least*.17*d,speed:h*.17*d,y:h*(1.12+(i%5)*.13+Math.random()*.1)+h*.17*d*1.1,p:Math.random()*6.3,pace:some(.6,1.1),tint:i%4}}).sort((a,b)=>a.wide-b.wide);
+   shots=n<3?[1.5,2.4,3.5].map((at,i)=>[at,()=>sky.light(w*[.2,.8,.32][i]+some(-20,20),h*some(.12,.24),.3)]):[[1.6,()=>{sky.show(7);newYear.kit.crowd.cheer(.6)}]];
+   crew.forEach((l,i)=>stand(l,i,0));view.classList.remove('closer');view.classList.add('farther');from=last=performance.now();running=requestAnimationFrame(frame)
+  }
+  canvas.onclick=()=>{if(crew.length)land()};
+  return {go,stop,ready:()=>{photo('lantern').catch(()=>{});photo('lantern-lit').catch(()=>{})},seen:()=>crew.map(l=>{const H=l.wide*950/840;return {left:l.x-l.wide/2,right:l.x+l.wide/2,top:l.y-H/2,bottom:l.y+H/2}}),balloons:()=>balls.length}
+ })();
+ newYear.flight=flight;
+
  // ---- Wishes for the year go up on three paper lanterns, and into the visitor's own calendar. They never leave this device in any other way.
  (()=>{
   const vow=$('#vow'),lamp=$('#lamp'),note=$('#lampNote'),panel=$('#remind'),row=$('#ideas'),keep=$('#keep'),which=$('#which'),kindle=$('#kindle'),SOME=3,SET=3;
   const ideas=['Peace for everyone','Good health at home','See a new place','More time with friends','A job I love','Learn to swim','Less phone, more people','Say yes more often','Love that stays'];
-  let wishes=storage.read('wishes',[]).slice(-40),from=0,busy=false,sent=0,won=false;
+  let wishes=storage.read('wishes',[]).slice(-40),from=0,busy=false,sent=0,won=false,aloft=[];
   function suggest(){
    row.innerHTML=Array.from({length:SOME},(_,i)=>'<button>'+ideas[(from+i)%ideas.length]+'</button>').join('');
    $$('button',row).forEach(b=>b.onclick=()=>{vow.value=b.textContent;lamp.classList.add('written')})
@@ -459,19 +531,23 @@ void main(){
    notice('Open the saved file to add the reminder.')
   };
   kindle.onclick=()=>{
-   if(sent===SET){sent=0;show();vow.focus({preventScroll:true});return}
+   if(sent===SET){sent=0;aloft=[];show();vow.focus({preventScroll:true});return}
    const text=vow.value.trim().replace(/\s+/g,' ');if(busy)return;if(!text){note.textContent='Write your wish first.';vow.focus();return}
    vow.blur();wishes.push(text);wishes=wishes.slice(-40);storage.write('wishes',wishes);sound(.7);from=(from+SOME)%ideas.length;
    // The first one lights the figure. There is time to write the others; after the third the way leads on.
-   const next=()=>{vow.value='';lamp.classList.remove('written');sent++;won||=!lit.has('promise');sky.fly(.5,.2);suggest();show();light('promise',14000);if(sent===SET&&won){won=false;newYear.kit.onwards(5200)}};
-   if(reduced)return void setTimeout(next); // after the tap itself, which would call off the way on
-   // The flame catches, the paper glows, and it lifts off into the sky behind the page. The next one is waiting already.
-   busy=true;lamp.classList.add('burning');ring('fire',.5);
-   setTimeout(()=>{busy=false;lamp.classList.remove('burning');next();lamp.animate([{opacity:0,transform:'translateY(9%) scale(.92)'},{opacity:1,transform:'none'}],{duration:520,easing:'cubic-bezier(.2,.8,.3,1)'})},2300)
+   const next=()=>{vow.value='';lamp.classList.remove('written');sent++;won||=!lit.has('promise');suggest();show();light('promise',14000);if(sent===SET&&won){won=false;newYear.kit.onwards(5200)}};
+   if(reduced)return void setTimeout(()=>{sky.fly();next();if(sent===SET)sky.show(6)}); // after the tap itself, which would call off the way on
+   // The flame catches, the paper glows, and it leaves; the next one is waiting when the page comes back.
+   busy=true;lamp.classList.add('burning');lamp.parentNode.classList.add('aloft');$('#eve').classList.add('closer');ring('fire',.5);
+   setTimeout(()=>{
+    const box=lamp.getBoundingClientRect(),font=parseFloat(getComputedStyle(vow).fontSize);aloft.push({text,sky:sky.fly(.5,.2,true)});
+    flight.go(aloft,box,font,()=>{busy=false;lamp.classList.remove('burning');next();lamp.animate([{opacity:0,transform:'translateY(9%) scale(.92)'},{opacity:1,transform:'none'}],{duration:520,easing:'cubic-bezier(.2,.8,.3,1)'});if(document.activeElement===document.body&&newYear.at()==='promise')(lamp.hidden?kindle:vow).focus({preventScroll:true})});
+    lamp.classList.remove('burning')
+   },1150)
   };
   $('#another').onclick=()=>{show();(sent===SET?keep:vow).focus({preventScroll:true})};
   // Those of earlier visits are still in the sky.
-  let hung=false;acts.promise={come(){if(!hung){hung=true;for(let i=0;i<Math.min(12,wishes.length);i++)sky.fly(0,0,true)}show()},leave(){panel.hidden=true}};suggest();show()
+  let hung=false;acts.promise={come(){if(!hung){hung=true;for(let i=0;i<Math.min(12,wishes.length);i++)sky.fly(0,0,true)}flight.ready();show()},leave(){panel.hidden=true;flight.stop()}};suggest();show()
  })();
 
  // ---- The last page: three things to take along. The first is a surprise until all four figures are lit: nothing before says that it is a calendar. Until then its button leads to the next figure.

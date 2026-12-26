@@ -2,6 +2,8 @@
 
 An interactive festive village for the browser, with two modes: **Christmas** and **New Year**.
 
+**Version:** 28
+
 **Live:** https://soulxvillage.vercel.app
 
 ## 🎄 Christmas mode

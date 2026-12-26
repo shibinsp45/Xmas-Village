@@ -19,15 +19,15 @@ const paint=name=>scenery[name]??=(async()=>{
 // The square first, then the icons and the rooms of the first round, then the rest. A visitor here to read a card waits for none of them.
 const inTurn=names=>location.search||location.hash?Promise.resolve():Promise.race([Promise.all(names.map(paint)),rest(9000)]);
 // While the New Year village is open, the pictures of the Christmas village wait until someone goes there.
-const firstView=eve?inTurn([beachPicture()]):inTurn([squarePicture(villageTime())]).then(()=>inTurn(['things','rooms']));
-const scenes=()=>['things','rooms','night','ornaments','forest'].forEach(paint);
+const firstView=eve?inTurn([beachPicture()]):inTurn([squarePicture()]).then(()=>inTurn(['things','rooms']));
+const scenes=()=>['things','rooms','market','night','ornaments','forest'].forEach(paint);
 firstView.then(()=>{if(!eve)scenes()});
 // The same for the pictures of the tree, which are files of their own (tree.js).
 let toChristmas;const christmasView=eve?new Promise(ok=>toChristmas=ok):firstView;
 const pop=$('#pop'),modal=$('#modal');
 let toastId;
 function notice(msg){
- const el=$('#toast');(pop.open?pop:document.body).append(el);el.textContent=msg;el.classList.add('show');clearTimeout(toastId);toastId=setTimeout(()=>el.classList.remove('show'),2200)
+ const el=$('#toast');(pop.open?pop:document.body).append(el);const high=eve&&innerWidth<700&&newYear.at()==='beach';el.classList.toggle('high',high);el.style.maxWidth=eve&&!pop.open&&!high?Math.min(330,($('#eveNext').getBoundingClientRect().left||innerWidth)-26)+'px':'';el.textContent=msg;el.classList.add('show');clearTimeout(toastId);toastId=setTimeout(()=>el.classList.remove('show'),2200)
 }
 // What to open again when a dialog on top of another is closed.
 let backTo=null;
@@ -54,7 +54,7 @@ function burst(node){
   const anim=el.animate([{transform:at(0,0,0)},{transform:at(.71,-45,1),offset:.36},{transform:at(1,45,.24),opacity:0}],{duration:830+Math.random()*380,easing:'ease-out'});anim.onfinish=()=>el.remove()
  }
 }
-/* Settings hold the music, sound effects and night mode. */
+/* Settings hold the music and sound effects. */
 const settings=$('#settings'),settingsButton=$('#settingsButton');
 function toggleSettings(open){settings.hidden=!open;settingsButton.setAttribute('aria-expanded',String(open))}
 settingsButton.onclick=()=>toggleSettings(settings.hidden);
@@ -74,19 +74,62 @@ function songList(year){
 }
 // ---- The music player: two of the browser's players behind one name. While one song plays the next is fetched as a whole. Only when it really sounds
 // does the old one fade out under it, so a slow connection is never heard as silence; and what does not arrive leaves the old song playing.
+// An iPhone plays every file at full volume, whatever the page asks. There the file itself is made softer: each of its blocks carries its own loudness, in steps of 1.5 decibels.
+function softer(bytes,steps){
+ const d=new Uint8Array(bytes.slice(0)),RATE=[0,32,40,48,56,64,80,96,112,128,160,192,224,256,320],HZ=[44100,48000,32000];
+ let i=d[0]===73&&d[1]===68&&d[2]===51?10+((d[6]&127)<<21|(d[7]&127)<<14|(d[8]&127)<<7|d[9]&127):0;
+ while(steps&&i+40<d.length){
+  const rate=RATE[d[i+2]>>4],hz=HZ[d[i+2]>>2&3];if(d[i]!==255||d[i+1]!==251||!rate||!hz){i++;continue}
+  const mono=d[i+3]>>6===3,many=mono?2:4,first=(i+4)*8+(mono?18:20)+21;
+  for(let n=0;n<many;n++){const at=first+n*59,b=at>>3,s=8-(at&7),two=d[b]<<8|d[b+1],gain=two>>s&255,now=Math.max(0,gain-steps),out=two&~(255<<s)|now<<s;d[b]=out>>8;d[b+1]=out&255}
+  i+=Math.floor(144000*rate/hz)+(d[i+2]>>1&1)
+ }
+ return d
+}
+const phone=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=500;
 const track=(()=>{
  const it=new EventTarget(),name=new WeakMap(),asked=new Map(),here=new Map(),FADE=1500;
- // An iPhone keeps every player at full volume. There `melt` (newyear.js) plays the end of the old song once more, fading.
+ // There `melt` (newyear.js) plays the end of the old song once more, fading.
  const soft=(()=>{const a=new Audio();a.volume=.5;return a.volume===.5})();
- let now=new Audio(),next=new Audio(),loud=.44,turn=0,waiting=false,fading=0,done=()=>{},faded=Promise.resolve(),whole=true,opened=soft;
+ let now=new Audio(),next=new Audio(),loud=.44,turn=0,waiting=false,holding=false,turning=0,fading=0,done=()=>{},faded=Promise.resolve(),whole=true,opened=soft;
  now.preload=next.preload='none';
- const take=src=>asked.get(src)||asked.set(src,fetch(src).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>here.set(src,URL.createObjectURL(new Blob([b],{type:'audio/mpeg'})))).catch(e=>{asked.delete(src);throw e})).get(src);
- const lay=(player,src)=>{name.set(player,src);player.muted=false;player.src=whole&&here.get(src)||src};
- const settle=()=>{clearInterval(fading);fading=0;next.pause();now.volume=loud;done()};
+ // The voice and the cheer that greet with a card stay as loud as they always were.
+ const speaks=src=>/greeting|hello/.test(src),level=player=>phone&&speaks(name.get(player)||'')?Math.min(1,loud*1.6):loud;
+ const wrap=b=>URL.createObjectURL(new Blob([b],{type:'audio/mpeg'}));
+ const take=src=>asked.get(src)||asked.set(src,fetch(src).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>here.set(src,soft?{url:wrap(b)}:{bytes:b,steps:-1})).catch(e=>{asked.delete(src);throw e})).get(src);
+ // The address of a fetched song, as loud as it should be.
+ function at(src){
+  const song=here.get(src);if(!song||soft)return song?.url;
+  const steps=speaks(src)?0:loud?Math.round(-20*Math.log10(loud)/1.505):99;
+  if(song.steps!==steps){if(song.url&&![now.src,next.src].includes(song.url))URL.revokeObjectURL(song.url);song.url=wrap(softer(song.bytes,steps));song.steps=steps}
+  return song.url
+ }
+ const lay=(player,src)=>{name.set(player,src);player.muted=!soft&&!loud;player.src=whole&&at(src)||src};
+ const settle=()=>{clearInterval(fading);fading=0;next.pause();now.volume=level(now);done()};
  // Where nothing is heard yet there is no gap to hide: the song begins at once.
- function straight(src){turn++;waiting=false;settle();lay(now,src);return now.play().then(()=>true)}
+ function straight(src){
+  const ask=++turn;waiting=holding=false;settle();
+  if(!soft&&whole&&!here.has(src)&&!speaks(src))return hold(src,ask);
+  lay(now,src);return now.play().then(()=>true)
+ }
+ // An iPhone waits until the song is here and made softer. The tap opens the player with something silent, because it opens nothing later.
+ async function hold(src,ask){
+  holding=true;name.set(now,src);now.muted=true;now.src='assets/star.mp3';
+  try{await now.play()}catch(e){if(ask===turn)holding=false;throw e}
+  if(ask===turn)tell('play');
+  await take(src).catch(()=>{});if(ask!==turn)return false;
+  holding=false;lay(now,src);await now.play();return true
+ }
+ function turned(){
+  if(soft){if(!fading)now.volume=level(now);return}
+  const src=name.get(now);clearTimeout(turning);if(!src||holding)return;now.muted=!loud;if(!loud)return;
+  turning=setTimeout(()=>{
+   const same=name.get(now),url=here.has(same)&&at(same);if(!url||now.src===url||holding)return;
+   const t=now.currentTime,on=!now.paused;now.src=url;now.currentTime=t;now.addEventListener('loadedmetadata',()=>{if(Math.abs(now.currentTime-t)>1)now.currentTime=t},{once:true});if(on)now.play().catch(()=>{})
+  },180)
+ }
  async function change(src){
-  if(now.paused||now.ended||!name.has(now))return straight(src);
+  if(holding||now.paused||now.ended||!name.has(now))return straight(src);
   const ask=++turn;waiting=true;let end;
   try{[,end]=await Promise.all([whole&&take(src),!soft&&it.melt?.(name.get(now)),faded])}catch{if(ask===turn)waiting=false;return false}
   if(ask!==turn)return false;
@@ -95,16 +138,16 @@ const track=(()=>{
   if(ask!==turn){next.pause();return false}
   waiting=false;const old=now;[now,next]=[next,now];
   if(soft){
-   const from=performance.now(),step=()=>{const q=Math.min(1,(performance.now()-from)/FADE);now.volume=loud*Math.sin(Math.min(1,q*1.6)*Math.PI/2);old.volume=loud*Math.cos(q*Math.PI/2);if(q===1)settle()};
+   const from=performance.now(),step=()=>{const q=Math.min(1,(performance.now()-from)/FADE);now.volume=level(now)*Math.sin(Math.min(1,q*1.6)*Math.PI/2);old.volume=level(old)*Math.cos(q*Math.PI/2);if(q===1)settle()};
    faded=new Promise(ok=>done=ok);fading=setInterval(step,40);step()
   }else{end?.(old.currentTime);old.pause()}
   tell('play');tell('playing');return true
  }
  const tell=kind=>{it['on'+kind]?.();it.dispatchEvent(new Event(kind))},again=()=>{now.currentTime=0;now.play().catch(()=>{})};
- for(const p of [now,next])for(const kind of ['play','playing','pause','ended','timeupdate'])p.addEventListener(kind,()=>{if(p===now)kind==='ended'&&waiting?again():tell(kind)});
- const show={src:[()=>name.get(now)||'',src=>{turn++;waiting=false;settle();lay(now,src)}],volume:[()=>loud,v=>{loud=v;if(!fading)now.volume=v}],currentTime:[()=>now.currentTime,v=>{now.currentTime=v}],paused:[()=>now.paused],ended:[()=>now.ended],duration:[()=>now.duration],waiting:[()=>waiting]};
+ for(const p of [now,next])for(const kind of ['play','playing','pause','ended','timeupdate'])p.addEventListener(kind,()=>{if(p===now&&!holding)kind==='ended'&&waiting?again():tell(kind)});
+ const show={src:[()=>name.get(now)||'',src=>{turn++;waiting=holding=false;settle();lay(now,src)}],volume:[()=>loud,v=>{loud=v;turned()}],currentTime:[()=>holding?0:now.currentTime,v=>{now.currentTime=v}],paused:[()=>!holding&&now.paused],ended:[()=>!holding&&now.ended],duration:[()=>now.duration],waiting:[()=>waiting]};
  for(const [key,[get,set]] of Object.entries(show))Object.defineProperty(it,key,{get,set});
- return Object.assign(it,{change,again,play:()=>now.play(),pause(){turn++;waiting=false;settle();now.pause()},file:src=>take(src).then(()=>here.get(src)),ready:src=>here.has(src),
+ return Object.assign(it,{change,again,play(){const src=name.get(now);return !soft&&src&&!here.has(src)&&!speaks(src)?straight(src):now.play()},pause(){turn++;waiting=holding=false;settle();now.pause()},file:src=>take(src).then(()=>at(src)),ready:src=>here.has(src),
   // A phone starts only a player that a tap has opened. The first tap opens the second one too.
   open(){if(opened)return;opened=true;next.muted=true;next.src='assets/star.mp3';next.play().then(()=>{if(!name.has(next))next.pause()},()=>{})}})
 })(),chime=new Audio('assets/star.mp3');
@@ -112,7 +155,8 @@ const track=(()=>{
 const WELCOME='wish';
 let musicName=storage.read('chosenSong',WELCOME),musicWanted=storage.read('playMusic',true),musicStarted=false;
 if(!songs.some(([id])=>id===musicName))musicName=WELCOME;
-track.volume=clamp(storage.read('volume',.44));$('#volume').value=track.volume*100;
+// On a phone the songs begin softly, under everything else; Settings makes them louder.
+track.volume=clamp(storage.read('volume',phone?.28:.44));$('#volume').value=track.volume*100;
 $('#fx').checked=storage.read('effects',true);
 for(const kind of ['touchend','click','keydown'])addEventListener(kind,()=>{if(musicWanted)track.open()},{passive:true,capture:true});
 const addressOf=song=>'assets/'+(song==='auld'||ofTheYear(song)?'newyear/':'')+song+'.mp3';
@@ -170,18 +214,9 @@ function clock(){
  // At midnight the village changes its look for Christmas, and back again after 31 December. Someone in the middle of a round, a song or a card is left in peace.
  if(!eve&&xmas!==festive()&&at===0&&!pop.open&&book.hidden&&game.hidden&&settings.hidden&&track.paused)location.reload()
 }
-// Day and night. villageTime (index.html) follows the clock until the visitor chooses; the choice is then kept.
-let shownSky;
-function showSky(){
- const time=villageTime();if(time===shownSky)return;shownSky=time;
- const night=time==='night';
- document.documentElement.dataset.time=time;$('#nightMode').checked=night;
- paint(squarePicture(time));firstView.then(()=>{paint(night?'market':'market-day');if(!night)paint('hills-day')});
- scene?.daylight?.(!night)
-}
-upright.addEventListener('change',()=>{if(!eve)paint(squarePicture(shownSky))});
-function chooseSky(time){storage.write('sky',time);showSky()}
-$('#nightMode').onchange=e=>chooseSky(e.target.checked?'night':'day');
+// The square, wide or tall as the screen is held. The Christmas village is always by night.
+const square=()=>{if(!eve)paint(squarePicture())};
+square();upright.addEventListener('change',square);
 
 let seed=431;const rnd=()=>((seed=seed*16807%2147483647)-1)/2147483646;
 const snow=$('#snow'),ctx=snow.getContext('2d');
@@ -215,8 +250,7 @@ let won=new Set(storage.read('delivered',[]).filter(i=>houses[i]));
 let perfect=new Set(storage.read('bullseyes',[]).filter(i=>won.has(i)));
 let gold=false;
 let scene,phase='menu',selected=-1,round=0,run=0,playerSpeed=storage.read('slow',false)?0.55:1;
-function tick(){clock();if(!eve)showSky()}
-tick();setInterval(tick,1000);
+clock();setInterval(clock,1000);
 let aiming={t:0,period:2300,position:0,center:0,width:0};
 const intro=$('#journey'),game=$('#game'),book=$('#make'),helpButtons=$$('[data-help]');
 function updateScore(){
@@ -259,7 +293,7 @@ function startGame(){
  if(musicWanted&&track.paused)playMusic();
  if(!scene){
   try{scene=window.createVillage($('#viewport'),pins,won,choose,reduced)}catch(err){console.error('3D unavailable',err);scene=flatVillage()}
-  scene.daylight?.(shownSky==='day');
+  scene.daylight?.(false);
  }
  scene.pause(false);scene.resize();toMap()
 }

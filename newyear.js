@@ -42,8 +42,8 @@ const newYear=(()=>{
   $('#fx').addEventListener('change',tune);document.addEventListener('visibilitychange',tune);
   return {tune,murmur(volume){want=volume;tune()},hush(){want=0;tune()},heard:()=>now?want:0}
  };
- // The crowd counts with the clock. count.mp3 holds "ten" to "one" in slots of 1.3 seconds, then "Happy New Year!", which is number 0. A word that comes too late is not said.
- const crowd=Object.assign(bed('crowd'),{cheer(volume=.7){ring('cheer',volume)},words(){if(ears)take('count')},async call(n,volume=.95){const asked=performance.now();if(ears?.state!=='running'||!await take('count')||performance.now()-asked>400)return;ring('count',volume,1,(10-n)*1.3,n?1.3:2.6)}}),fire=bed('fire'),bangs=bed('salvo');
+ // Before midnight the crowd grows louder with every second, from ten to one.
+ const crowd=Object.assign(bed('crowd'),{cheer(volume=.7){ring('cheer',volume)},ready(){if(ears)take('crowd')},near(n){crowd.murmur(1.05-n*.07)}}),fire=bed('fire'),bangs=bed('salvo');
  // The fireworks over the town: `far` all the time a page is open, near for some seconds while the sky is full of them.
  let afar=0,near=0;
  function far(volume){afar=volume;if(!near)bangs.murmur(volume)}
@@ -99,7 +99,7 @@ const newYear=(()=>{
   }
   function paper(l,now){
    // The beach keeps its sky quiet: every other one stays away.
-   if(here<1&&l.n%2)return;
+   if(here<1&&l.n%2||l.away)return;
    const size=(w<700?74:92)*l.z*1.6,y=l.y*h,seen=clamp((h*.7-y)/(h*.05))*clamp((y-h*.06)/(h*.1))*(here>0&&y<h*.3&&!l.mine?.45:1);if(seen<=0)return;
    pen.save();pen.globalAlpha=seen*(.55+.45*Math.min(1,l.z*2))*(l.mine?1:.94+.06*Math.sin(now/170+l.p));pen.translate(l.x*w+Math.sin(now/1000*l.s*.5+l.p)*w*.022,y);pen.rotate(Math.sin(now/1000*l.s*.7+l.p)*.07);pen.drawImage(lantern,-size/2,-size*.66,size,size*1.33);pen.restore()
   }
@@ -126,9 +126,11 @@ const newYear=(()=>{
   // A lantern of the visitor rises and stays up there, each in a place of its own. `up`: it is there already.
   function fly(x=.5,y=.55,up=false){
    const n=flying.filter(l=>l.mine).length,wide=w>h,q=(n*.618+.2)%1,to=(wide?.12:.2)+(n*.37%1)*(wide?.2:.13),X=wide?(q<.5?.06+q*.56:.66+(q-.5)*.56):.1+q*.8;
-   up||=reduced;flying.push({x:up?X:x,y:up?to:y,to,home:X,z:.44+(n*.29%1)*.2,s:1,p:n*1.7,mine:true});flying.sort((a,b)=>a.z-b.z);if(up)still();else go()
+   up||=reduced;const l={x:up?X:x,y:up?to:y,to,home:X,z:.44+(n*.29%1)*.2,s:1,p:n*1.7,mine:true};flying.push(l);flying.sort((a,b)=>a.z-b.z);if(up&&reduced)still();else go();return l
   }
-  return {size,go,light,show,fly,shells:()=>shells.length,mine:()=>flying.filter(l=>l.mine).length}
+  // Where a lantern hangs and how wide it is there, for the one that is on its way.
+  const place=l=>({x:l.home*w,y:l.to*h,wide:(w<700?74:92)*l.z*1.6*.58});
+  return {size,go,light,show,fly,place,shells:()=>shells.length,mine:()=>flying.filter(l=>l.mine).length}
  })();
 
  // ---- The giant wheel, put together from pictures of its parts: the rim dark and lit, four cabins, and the stand in front.
@@ -182,7 +184,7 @@ const newYear=(()=>{
  function light(name,rest=name==='pappanji'?5200:3400){
   if(lit.has(name))return;
   lit.add(name);storage.write('eveLit',[...lit]);figures();if(name!=='wheel')sound();
-  notice(lit.size===4?'All four are lit! A surprise is waiting for you.':lit.size+' of 4 figures of 2027 lit');onwards(rest)
+  notice(lit.size===4?'All four lit! A surprise is next':lit.size+' of 4 figures lit');onwards(rest)
  }
  const dark=()=>games.find(g=>!lit.has(g)&&stop[g]>here)||games.find(g=>!lit.has(g));
  // Where the page is about to lead on its own. Whoever plays on instead is left in peace.
@@ -248,7 +250,7 @@ const newYear=(()=>{
  }
  function enter(){stay();eve=true;if(!book.hidden)leaveBook();nights.scrollTop=0;open()}
  function leave(){
-  acts[pages[here]?.id]?.leave?.();silence();stay();eve=false;show();showSky();shownSky=undefined;showSky();firstView.then(scenes);toChristmas?.();
+  acts[pages[here]?.id]?.leave?.();silence();stay();eve=false;show();square();firstView.then(scenes);toChristmas?.();
   musicName=storage.read('chosenSong',WELCOME);if(!songs.some(([id])=>id===musicName))musicName=WELCOME;if(musicStarted&&musicWanted&&!track.paused)playMusic(musicName);else radioUI();progressText();dressMaker()
  }
  for(const b of $$('button',villages))b.onclick=()=>{
@@ -273,14 +275,14 @@ const newYear=(()=>{
   if(!now){
    [Math.floor(n/86400),...[Math.floor(n/3600)%24,Math.floor(n/60)%60,n%60].map(v=>String(v).padStart(2,'0'))].forEach((v,i)=>{if(cells[i].textContent!==String(v))cells[i].textContent=v});
    $('small',cells[0].parentNode).textContent=Math.floor(n/86400)===1?'day':'days';shine();
-   if(eve&&here===0&&n<21){crowd.words();if(n<11)crowd.call(n)}
-  }else if(!was&&eve){crowd.cheer(1);if(here===0)crowd.call(0);sky.show(24);if(here!==0)notice('Happy New Year 2027!')}
+   if(eve&&here===0&&n<21){crowd.ready();if(n<11)crowd.near(n)}
+  }else if(!was&&eve){crowd.cheer(1);if(here===0){crowd.murmur(.6);setTimeout(()=>{if(here===0)crowd.hush()},9000)}sky.show(24);if(here!==0)notice('Happy New Year 2027!')}
   was=now
  }
  setInterval(()=>{if(eve)tick27()},1000);
  $('#toWorld').onclick=()=>visit('world');
  
- acts.beach={come(){nought.go();far(.16);if(lit.size===4&&!storage.read('eveFinale',false)){storage.write('eveFinale',true);setTimeout(()=>sky.show(9),500)}else if(come())sky.show(6)}};
+ acts.beach={come(){nought.go();far(.16);if(lit.size===4&&!storage.read('eveFinale',false)){storage.write('eveFinale',true);setTimeout(()=>sky.show(9),500)}else if(come())sky.show(6)},leave(){crowd.hush()}};
 
  // The last page of the Christmas village looks ahead: it counts the days of December, and once the New Year village is open it leads there.
  const spot=$('#newYear');let said;

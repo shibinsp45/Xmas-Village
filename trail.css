@@ -6,7 +6,7 @@ html,body{overflow:hidden;height:100%}
 /* A photograph, so it may only stretch by a few percent. Places, lights and glow are measured on the picture and move with it. */
 #panorama{position:absolute;top:0;height:max(100%,52vw);left:50%;width:max(100%,172dvh);translate:-50% 0;background:var(--square,none) center/100% 100% no-repeat;--star:31%;--glow:62%}
 .place[data-go=bakery]{--x:10%;--y:52%}.place[data-go=tower]{--x:29%;--y:16%}.place[data-go=toys]{--x:71%;--y:46%}.place[data-go=post]{--x:90%;--y:53%}.place[data-go=evergreen]{--x:50%;--y:73%}
-html[data-time=day] .place[data-go=tower]{--x:30.1%;--y:25%}html[data-time=day] .place[data-go=toys]{--x:72%;--y:53%}html[data-time=day] .place[data-go=post]{--y:56%}
+
 .chapter:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#02102a77,transparent 19%,transparent 72%,#000b22ca 100%);z-index:2}
 #title{position:absolute;top:4.2%;left:50%;translate:-50% 0;text-align:center;pointer-events:none;z-index:3}
 h1{font:700 min(6.2vw,10.4dvh)/.98 var(--head);letter-spacing:-.015em;color:var(--cream);text-shadow:0 2px 24px #051741}
@@ -133,7 +133,6 @@ header .countdown{position:static;transform:none;display:grid;gap:0;font-size:.7
  #panorama{width:max(100%,56.25dvh);height:auto;aspect-ratio:9/16;top:50%;translate:-50% -50%;mask-image:none;background-image:var(--square-tall,none);--star:48.5%;--glow:66%}
  .lights{left:37%;width:26%;top:49%;height:28%}
  .place[data-go=bakery]{left:20%;top:69%}.place[data-go=post]{left:78.6%;top:71%}.place[data-go=toys]{left:75%;top:59.5%}.place[data-go=tower]{left:25%;top:38.5%}
- html[data-time=day] .place[data-go=tower]{left:24.5%;top:39.5%}html[data-time=day] .place[data-go=toys]{top:58.5%}
  /* The two nearest houses stand at the edges, so their pointers lean outward. */
  .place[data-go=bakery]:is(:before,:after){left:16%}.place[data-go=post]:is(:before,:after){left:86%}
  #title{top:12%}h1{font-size:min(17.5vw,10dvh)}

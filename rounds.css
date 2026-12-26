@@ -1,4 +1,4 @@
-/* Gift Match and Hide and seek (rounds.js), and the outdoor pictures by day. */
+/* Gift Match and Hide and seek (rounds.js). */
 #match{background:#3766c4 var(--forest,none) center bottom/cover;background-blend-mode:multiply}
 #pairs{display:grid;grid-template-columns:repeat(4,auto);gap:min(1.6dvh,14px);justify-items:center;align-items:center;--card:min(132px,(100cqh - 118px)*.4,(100cqw - 60px)/4)}
 #pairs .twin{position:relative;width:var(--card);aspect-ratio:4/5;padding:9%;border-radius:12px;overflow:hidden;touch-action:none;background:linear-gradient(#fffaf0,#ffe9bd);box-shadow:0 8px 18px #04102f80;transition:box-shadow .25s,scale .25s}
@@ -59,17 +59,6 @@
  .hide{width:46px}
 }
 
-/* Day or night */
-html[data-time=day] #hideout{background-image:var(--market-day,none)}
-html[data-time=day] #flight{background-image:var(--hills-day,none)}
-html[data-time=day] #evergreen{background:#2a66ac}
-html[data-time=day] #evergreen:before{background-image:var(--hills-day,none)}
-html[data-time=day] #match{background-color:#b9d8f8}
-html[data-time=day] #seek{background:#2a66ac}
-html[data-time=day] :is(#flight,#evergreen):after{background:linear-gradient(#0b2c5cc9,#0b2c5c8a 30%,#0b2c5c1f 52%,transparent 70%,#0b2c5cd9)}
-html[data-time=day] #match:after{background:linear-gradient(#0b2c5cd9,#0b2c5ca6 26%,#0b2c5c26 52%,transparent 74%,#0b2c5cd9)!important}
-html[data-time=day] #seek:after{background:linear-gradient(#0b2c5cd6,#0b2c5c7a 23%,transparent 38%,transparent 80%,#0b2c5cc7)!important}
-html[data-time=day] .fallback{background-image:linear-gradient(#0b2c5c8a,#0b2c5c61),var(--hills-day,none)}
 :is(#match,#seek) .story p{text-wrap:balance}
 
 /* The toy shop's other toys. Each stands in a scene, so every tile shows which way is up. */

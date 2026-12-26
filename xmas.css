@@ -74,7 +74,6 @@ html:where(.xmas),:where(.xmas) body{background:var(--backdrop) var(--deep)}
  :where(.xmas) #square{background:#39040a}
 }
 @media(max-aspect-ratio: 9/10){
- html[data-time=day]:where(.xmas) .place[data-go=tower]{left:24.5%}
 }
 
 /* tree.css */
@@ -97,8 +96,6 @@ html:where(.xmas),:where(.xmas) body{background:var(--backdrop) var(--deep)}
 :where(.xmas) #settings input{accent-color:#fff}
 
 /* winter.css */
-html[data-time=day]:where(.xmas){--sky:#b10b1f;--shade:#5c0610}
-html:not([data-time=night]):where(.xmas) #title h1{text-shadow:0 2px 20px var(--shade)}
 
 /* rounds.css */
 :where(.xmas) #match{background:#8a1020 var(--forest,none) center bottom/cover}
@@ -109,20 +106,13 @@ html:not([data-time=night]):where(.xmas) #title h1{text-shadow:0 2px 20px var(--
 :where(.xmas) #match:after{background:linear-gradient(#350309c9,#35030966 34%,transparent 62%,transparent 74%,#1f0205d9)!important}
 :where(.xmas) #seek{background:#47050c}
 :where(.xmas) #seek:after{background:linear-gradient(#350309cc,#3503096b 23%,transparent 38%,transparent 80%,#1f0205c7)!important}
-html[data-time=day]:where(.xmas) #evergreen{background:#b10b1f}
-html[data-time=day]:where(.xmas) #match{background-color:#c93a48}
-html[data-time=day]:where(.xmas) #seek{background:#b10b1f}
-html[data-time=day]:where(.xmas) :is(#flight,#evergreen):after{background:linear-gradient(#5c0610c9,#5c06108a 30%,#5c06101f 52%,transparent 70%,#5c0610d9)}
-html[data-time=day]:where(.xmas) #match:after{background:linear-gradient(#5c0610d9,#5c0610a6 26%,#5c061026 52%,transparent 74%,#5c0610d9)!important}
-html[data-time=day]:where(.xmas) #seek:after{background:linear-gradient(#5c0610d6,#5c06107a 23%,transparent 38%,transparent 80%,#5c0610c7)!important}
-html[data-time=day]:where(.xmas) .fallback{background-image:linear-gradient(#5c06108a,#5c061061),var(--hills-day,none)}
 :where(.xmas) .toy.snowman{background:var(--snowman,none) 50% 70%/auto 90% no-repeat,linear-gradient(#d4827f66,#d4827f00),var(--forest,none) 30% 100%/cover,#e8bcba}
 :where(.xmas) .toy.deer{background:var(--deer,none) 50% 70%/auto 90% no-repeat,var(--night,none) 82% 100%/cover,#740714}
 :where(.xmas) .toy.santa{background:var(--santa,none) 50% 100%/94% auto no-repeat,var(--rooms,none) 9% 100%/355.6% 200% no-repeat,#5b0610}
 :where(.xmas) #toyNote{color:#ffffff;text-shadow:0 2px 6px #270307}
 
 /* The tag on the title and the wishes between screens (xmas.js) */
-.tag{position:absolute;left:var(--tag-x,-21%);top:calc(100% + var(--string,24px) - .2em);margin:0;transform-origin:50% -24px;rotate:-5deg;animation:swing 4.5s ease-in-out infinite}
+.tag{position:absolute;left:max(var(--tag-x,-21%),50% - 50vw + 12px);top:calc(100% + var(--string,24px) - .2em);margin:0;transform-origin:50% -24px;rotate:-5deg;animation:swing 4.5s ease-in-out infinite}
 .tag:before{content:"";position:absolute;left:50%;bottom:calc(100% - 10px);height:calc(var(--string,24px) + 12px);width:1.5px;background:#fffc}
 .tag b{display:block;position:relative;padding:19px 16px 10px;border-radius:9px;background:#fffaf0;color:#8a0f1c;font:700 var(--tag-size,21px)/1 var(--head);letter-spacing:-.01em;white-space:nowrap;box-shadow:inset 0 0 0 4px #fffaf0,inset 0 0 0 5px #c4182a66,0 8px 22px #1e010480}
 .tag b:before{content:"";position:absolute;left:50%;top:7px;translate:-50% 0;width:7px;height:7px;border-radius:50%;background:#6d0a16}
@@ -150,10 +140,10 @@ html[data-time=day]:where(.xmas) .fallback{background-image:linear-gradient(#5c0
 @keyframes lift{from{box-shadow:0 0 0 #2b030700}to{box-shadow:0 14px 50px #2b030799}}
 /* The card stays in place under its open note, unseen, to keep the keyboard's focus. */
 .wishCard.open{filter:opacity(0)}.wishCard:focus-visible~.leaf{outline:3px solid #ffd178;outline-offset:4px}
-@media(max-aspect-ratio:9/10){.tag{--tag-x:-29%;--string:12px;--tag-size:min(4.3vw,2.1dvh,24px)}.tag b{padding:15px 11px 7px}.tag b:before{top:5px}:where(.xmas) #title{top:calc(12% - 1.6dvh)}}
-@media(max-aspect-ratio:9/10) and (min-width:700px){.tag{--tag-x:15%;--string:22px;--tag-size:20px}}
+@media(max-aspect-ratio:9/10){.tag{--tag-x:-29%;--string:8px;--tag-size:min(4.3vw,2.1dvh,24px)}.tag b{padding:15px 11px 7px}.tag b:before{top:5px}:where(.xmas) #title{top:calc(12% - 1.6dvh)}}
+@media(max-aspect-ratio:9/10) and (min-width:700px){.tag{--tag-x:26%;--string:22px;--tag-size:20px}}
 /* Short phones: the tower sign steps down the spire to make room for the tag. */
-@media(max-aspect-ratio:9/10) and (max-height:760px){:where(.xmas) .place[data-go=tower]{top:calc(38.5% + 26px)}html[data-time=day]:where(.xmas) .place[data-go=tower]{top:calc(39.5% + 24px)}}
+@media(max-aspect-ratio:9/10) and (max-height:760px){:where(.xmas) .place[data-go=tower]{top:calc(38.5% + 26px)}}
 @media(max-height:600px) and (min-aspect-ratio:1/1){.tag{--tag-x:-34%;--string:23px;--tag-size:16px}.tag b{padding:16px 11px 7px}}
 /* On a phone held sideways it opens like a book. */
 @media(max-height:480px){.leaf{width:min(100vw - 24px,540px);display:grid;grid-template-columns:2fr 3fr}.cover{align-content:center;border-radius:16px 0 0 16px}.leaf blockquote{align-content:center;border-radius:0 16px 16px 0;transform-origin:0 50%;background:linear-gradient(90deg,#ecd6c4,#fffaf0 20px);animation-name:unfoldSide}}

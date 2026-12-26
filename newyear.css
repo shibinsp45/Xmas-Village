@@ -20,12 +20,12 @@ header:has(#settings:not([hidden]))~#villages{z-index:21}
 @media(max-aspect-ratio:9/10) and (max-height:600px){body:has(#villages:not([hidden])) .tag{display:none}}
 /* On upright screens the title makes room for the switch. */
 @media(max-aspect-ratio:9/10){body:has(#villages:not([hidden])) #title{top:max(12%,calc(env(safe-area-inset-top) + 128px))}}
-@media(max-aspect-ratio:9/10) and (max-width:600px){body:has(#villages:not([hidden])) #title h1{font-size:min(15.5vw,8.8dvh)}body:has(#villages:not([hidden])) .tag{--tag-x:-23%;--string:7px;--tag-size:min(3.9vw,2dvh,20px)}body:has(#villages:not([hidden])) .tag b{padding:13px 10px 6px}}
+@media(max-aspect-ratio:9/10) and (max-width:600px){body:has(#villages:not([hidden])) #title h1{font-size:min(15.5vw,8.8dvh)}body:has(#villages:not([hidden])) .tag{--tag-x:-23%;--string:4px;--tag-size:min(3.9vw,2dvh,20px)}body:has(#villages:not([hidden])) .tag b{padding:13px 10px 6px}}
 @media(max-aspect-ratio:9/10) and (max-height:780px){body:has(#villages:not([hidden])) #title{top:calc(env(safe-area-inset-top) + 127px)}body:has(#villages:not([hidden])) #title h1{font-size:min(14vw,7.2dvh)}}
 
 #eve{position:fixed;inset:0;z-index:8;overflow:hidden;background:#071034;color:var(--cream)}
 html:not(.eve) :is(#eve,#tally27){display:none}
-.eve :is(#journey,#santa,#travel,#snow,#wishes){visibility:hidden}.eve :is(#collection,#overview,#nightSwitch){display:none}
+.eve :is(#journey,#santa,#travel,#snow,#wishes){visibility:hidden}.eve :is(#collection,#overview){display:none}
 :is(.writing,.playing) #eve{visibility:hidden}
 #nights{position:absolute;inset:0;overflow:hidden auto;scroll-snap-type:y mandatory;overscroll-behavior-y:none;scrollbar-width:none;outline:none}
 .night{position:relative;height:100%;scroll-snap-align:start;overflow:hidden;isolation:isolate}
@@ -152,19 +152,19 @@ html:not(.eve) :is(#eve,#tally27){display:none}
 
 /* The Pappanji */
 #effigy{position:absolute;inset:0;width:100%;height:100%}#straw{position:absolute;z-index:1;border-radius:20px;touch-action:manipulation}#straw:is(:hover,:active){translate:none}
+#effigy{transform-origin:50% var(--foot,60%)}#straw{transform-origin:50% 100%}#pappanji.near :is(#effigy,#straw){transform:translateY(var(--drop,0)) scale(var(--near,1))}
+@media(prefers-reduced-motion:no-preference){:is(#effigy,#straw){transition:transform 1.7s cubic-bezier(.35,0,.2,1)}}
+@media(max-aspect-ratio:1/1){#unpin{position:absolute;left:calc(50% + 86px);top:0;height:100%}}
 #pappanji:before{content:'';position:absolute;inset:0;background:linear-gradient(transparent 30%,#0a0a2c8c 60%,#070a24e0)}
 #slips,#ideas{position:absolute;z-index:2;left:50%;translate:-50% 0;bottom:calc(3.4dvh + 146px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:8px;width:min(620px,94vw)}#ideas{flex-wrap:wrap}
 #slips[hidden],#ideas[hidden]{display:none}
 #slips button,#ideas button{min-height:44px;padding:0 14px;border-radius:99px;font-size:15px;font-weight:650;background:#14206be8;color:#fff;box-shadow:inset 0 0 0 1.5px #8fa0f0}
 #slips button:hover,#ideas button:hover{background:#22319a}
-/* Notes: some to choose from in one row that can be pushed sideways, and a field for one's own. */
 #slips{flex-direction:column;align-items:center;width:100%}
-#slips .ideas{display:flex;gap:8px;max-width:100%;padding:8px 16px 4px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;scroll-snap-type:x proximity}#slips .ideas::-webkit-scrollbar{display:none}#slips .ideas button{position:relative;flex:none;scroll-snap-align:center;white-space:nowrap}
-#slips [aria-pressed=true]{background:#fff3c4;color:#2b1a3a;box-shadow:none}#slips [aria-pressed=true]:before{content:'✓';position:absolute;right:-3px;top:-6px;width:20px;height:20px;border-radius:50%;background:#c8372d;color:#fff;font:800 12px/20px Urbanist,sans-serif}#slips [aria-pressed=true]:hover{background:#ffe9a0}
 #slips .write{display:flex;width:min(360px,calc(100% - 32px));padding:4px;border-radius:99px;background:#fff3c4;box-shadow:0 6px 18px #0206226b}#slips .write:focus-within{outline:3px solid #fff;outline-offset:2px}
 #own{flex:1;min-width:0;min-height:44px;padding:0 6px 0 16px;border:0;outline:0;background:none;color:#2b1a3a;font-size:16px;font-weight:650}#own::placeholder{color:#6a5472;opacity:1}#slips #pin{flex:none;background:#2b1a6b;box-shadow:none;padding:0 18px}#slips #pin:hover{background:#40299a}
 
-@media(min-aspect-ratio:1/1) and (min-height:601px){#pappanji .tale{left:7vw;top:auto;bottom:59%;translate:0 0;width:35vw;text-align:left}#pappanji .tale p{margin-inline:0}#slips{left:7vw;translate:0 0;top:calc(41% + 12px);bottom:auto;width:min(35vw,460px);align-items:flex-start}#slips .ideas{flex-wrap:wrap;max-height:120px;overflow:auto;margin:0 -8px;padding:8px}#slips .write{width:100%}#pappanji .deeds{left:7vw;right:auto;translate:0 0;top:calc(41% + 212px);bottom:auto}}
+@media(min-aspect-ratio:1/1) and (min-height:601px){#pappanji .tale{left:7vw;top:auto;bottom:59%;translate:0 0;width:35vw;text-align:left}#pappanji .tale p{margin-inline:0}#slips{left:7vw;translate:0 0;top:calc(41% + 12px);bottom:auto;width:min(35vw,460px);align-items:flex-start}#slips .write{width:100%}#pappanji .deeds{left:7vw;right:auto;translate:0 0;top:calc(41% + 88px);bottom:auto}}
 
 /* The lantern */
 #lamp{--w:min(80vw,40dvh,400px);position:absolute;z-index:1;left:50%;top:46%;translate:-50% -50%;width:var(--w);aspect-ratio:840/950;background:url(assets/newyear/lantern.webp) 50%/contain no-repeat;filter:drop-shadow(0 18px 30px #04062390)}
@@ -174,10 +174,17 @@ html:not(.eve) :is(#eve,#tally27){display:none}
 #vow::placeholder{color:#4a2413;opacity:1}
 #lamp:after{content:'';position:absolute;left:50%;bottom:3%;width:17%;height:17%;translate:-50% 0;border-radius:50% 50% 40% 40%/70% 70% 30% 30%;background:radial-gradient(60% 70% at 50% 74%,#fffdf0 0 20%,#ffd55e 48%,#ff8a2a00 74%);opacity:0;scale:.2;transform-origin:50% 100%;pointer-events:none}
 @media(prefers-reduced-motion:no-preference){
- #lamp.burning{animation:liftoff 2.3s cubic-bezier(.5,0,.7,.4) forwards}#lamp.burning:after{animation:flamecatch .7s ease-out forwards}
+ #lamp.burning{animation:kindled 1.2s ease-in-out forwards}#lamp.burning:after{animation:flamecatch .7s ease-out forwards}
 }
 @keyframes flamecatch{to{opacity:1;scale:1}}
-@keyframes liftoff{0%{filter:drop-shadow(0 18px 30px #04062390)}26%{transform:none;filter:brightness(1.18) drop-shadow(0 0 40px #ff9a3dd0)}40%{transform:translateY(-1%) rotate(1.4deg)}100%{transform:translateY(-62dvh) scale(.2) rotate(-3deg);filter:brightness(1.2) drop-shadow(0 0 50px #ff9a3d)}}
+@keyframes kindled{0%{filter:drop-shadow(0 18px 30px #04062390)}100%{filter:brightness(1.12) drop-shadow(0 0 40px #ff9a3dd0)}}
+/* On its way: the page makes room, the view comes a little nearer and then draws back. */
+#soaring{position:absolute;inset:0;width:100%;height:100%}
+#promise>:not(#soaring){transition:opacity .5s,visibility .5s}#promise.aloft>:not(#soaring,#lamp.burning){opacity:0;visibility:hidden}#promise.aloft>#lamp:not(.burning){transition:none}
+:is(#shore,#eveSky){transform-origin:50% 62%}#eve.closer :is(#shore,#eveSky){scale:1.24;transition:scale 1.2s cubic-bezier(.45,0,.6,1)}#eve.farther :is(#shore,#eveSky){transition:scale 3.4s cubic-bezier(.3,.1,.2,1)}
+/* Small messages lie at the lower left, beside the way on, where no page has anything. On the beach of a phone that place is taken: there it is between the logo and Settings. */
+.eve body>#toast{left:14px;translate:none;bottom:calc(3.4dvh + env(safe-area-inset-bottom));padding:5px 13px;font-size:13.5px;line-height:1.2;text-align:left;border-radius:14px}
+.eve body>#toast.high{left:50%;translate:-50%;top:22px;bottom:auto;max-width:calc(100vw - 172px);text-align:center}
 #remind{position:absolute;z-index:2;left:50%;top:50%;translate:-50% -44%;width:min(400px,90vw);display:grid;gap:11px;padding:20px 18px 12px;border-radius:22px;background:#0d1a57f2;box-shadow:0 14px 40px #040823b0}
 #remind[hidden]{display:none}
 .pick{display:grid;gap:5px;font-weight:700;font-size:15px}.pick select{min-width:0;width:100%;min-height:46px;padding:0 12px;border:0;border-radius:12px;background:#fff;color:#14204f;font:600 16px Urbanist,sans-serif}
@@ -191,7 +198,7 @@ html:not(.eve) :is(#eve,#tally27){display:none}
 
 @media(min-aspect-ratio:1/1){#ideas{width:min(860px,80vw)}#lamp{--w:min(37dvh,400px);top:45.5%}}
 @media(max-height:600px) and (min-aspect-ratio:1/1){
- #slips,#ideas{left:3vw;translate:none;width:31vw;bottom:auto;top:27%;justify-content:flex-start}#slips button,#ideas button{font-size:14px;padding:0 11px}#slips .ideas{flex-wrap:wrap;overflow:auto;max-height:42dvh;padding-inline:4px}#slips .write{width:100%}
+ #slips,#ideas{left:3vw;translate:none;width:31vw;bottom:auto;top:27%;justify-content:flex-start}#slips button,#ideas button{font-size:14px;padding:0 11px}#slips .write{width:100%}
  #pappanji .deeds,#promise .deeds{left:auto;right:4vw;bottom:42%}#promise .deeds{flex-direction:column;align-items:center;gap:4px;bottom:34%}
  #lamp{--w:52dvh;top:54%}#remind{left:42%;top:56%;width:min(540px,58vw);grid-template-columns:1fr 1fr;gap:7px;padding:10px 14px 4px}#remind :is(fieldset,.textBtn),.pick{grid-column:1/-1}#remind legend{margin-bottom:4px}
 }

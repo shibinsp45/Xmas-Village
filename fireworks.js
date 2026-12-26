@@ -122,7 +122,7 @@ newYear.fireworks=(()=>{
  function count(){
   const {state}=T,soon=state==='ready'&&real(),down=state==='counting'||state==='show'&&!joy;board.hidden=!soon&&!down;board.classList.toggle('real',soon);if(board.hidden)return;
   const s=Math.ceil(left()),text=soon?[Math.floor(s/3600),two(Math.floor(s/60)%60),two(s%60)].join(':'):String(T.n);if(figure.textContent===text)return;
-  figure.textContent=text;if(down)crowd.call(T.n);until.textContent=soon?'until midnight in '+place.name:'';if(down&&!reduced)figure.animate([{transform:'scale(1.5)',opacity:0},{transform:'none',opacity:1,offset:.28},{transform:'none',opacity:1,offset:.7},{transform:'scale(.86)',opacity:.25}],{duration:960,easing:'ease-out',fill:'forwards'})
+  figure.textContent=text;if(down)crowd.near(T.n);until.textContent=soon?'until midnight in '+place.name:'';if(down&&!reduced)figure.animate([{transform:'scale(1.5)',opacity:0},{transform:'none',opacity:1,offset:.28},{transform:'none',opacity:1,offset:.7},{transform:'scale(.86)',opacity:.25}],{duration:960,easing:'ease-out',fill:'forwards'})
  }
  // Every second of the last day. Its last ten seconds belong to the real midnight, whatever is on.
  function tick(){if(newYear.at()!=='fireworks'||document.hidden)return;const s=left();if(s>4&&s<=10.3&&midnight!==place.zero){midnight=place.zero;begin(performance.now()/1000+s)}else if(T.state==='ready')say()}
@@ -131,7 +131,7 @@ newYear.fireworks=(()=>{
  // `zero`: when the year begins, ten seconds from now or at the real midnight.
  function begin(zero){
   if(!zero&&(T.state==='counting'||T.state==='show'))return;const ask=++wanted;shells=[];puffs=[];booms=[];joy=false;
-  if(reduced){T.state='done';say();still();crowd.cheer(.8);crowd.call(0);newYear.kit.blast(6);return}
+  if(reduced){T.state='done';say();still();crowd.cheer(.8);newYear.kit.blast(6);return}
   figure.textContent='';T.zero=zero||performance.now()/1000+10;T.began=T.zero-6*BEAT;T.state='counting';T.n=Math.max(4,Math.min(10,Math.ceil(T.zero-performance.now()/1000)));T.asked=ask;T.called=false;if(musicWanted)track.file(addressOf('skyshow')).catch(()=>{});crowd.murmur(.34);say();go()
  }
  // Its music comes in for the last three seconds. The show waits a moment for it, not for ever.
@@ -160,7 +160,7 @@ newYear.fireworks=(()=>{
   while(booms.length&&booms[0][0]<=now){const [at,loud]=booms.shift();if(now-at<.3&&now-lastBoom>.11){lastBoom=now;ring('boom',loud,some(.8,1.2))}}
   for(const s of shells)if(s.at<=now&&!s.seen){s.seen=true;if(s.loud)ring('boom',s.loud,some(.85,1.15));if(!/jet|fan/.test(s.kind)&&puffs.length<26)for(let i=0;i<2;i++)puffs.push({x:s.x+some(-.5,.5)*s.r,y:s.y+some(-.4,.4)*s.r,r:s.r*some(.6,1),at:now+.12,life:some(3.5,5.5)})}
   draw(now);if(state==='counting'&&!T.called&&now>=T.began-.06)sing();
-  if(state==='show'&&!joy&&now-T.began>=6*BEAT){joy=true;crowd.cheer(.6);crowd.call(0);say()}else if(!joy)count();
+  if(state==='show'&&!joy&&now-T.began>=6*BEAT){joy=true;crowd.cheer(1);crowd.murmur(.6);say()}else if(!joy)count();
   if(state==='show'&&now-T.began>LONG)finish();
   if(state==='show'||state==='counting'||shells.length||puffs.length)go();
   // Once it is quiet again there is time for every dot.
@@ -186,7 +186,7 @@ newYear.fireworks=(()=>{
   if(newYear.at?.()==='fireworks'){load();size();canvas.animate?.([{opacity:.2},{opacity:1}],{duration:reduced?0:420,easing:'ease-out'})}else T.w=0
  }
  places.forEach(p=>{const b=document.createElement('button');b.type='button';b.textContent=p.name;b.onclick=()=>choose(p);where.append(b)});choose(place);
- acts.fireworks={size,come(){clearInterval(ticking);ticking=setInterval(tick,250);crowd.words();if(musicWanted&&!reduced&&eve)track.file(addressOf('skyshow')).catch(()=>{});say();if(!T.w)size();load();if(T.state==='done')draw(performance.now()/1000)},leave(){clearInterval(ticking);crowd.hush();if(T.state!=='done'||shells.length)stop()}};
+ acts.fireworks={size,come(){clearInterval(ticking);ticking=setInterval(tick,250);crowd.ready();if(musicWanted&&!reduced&&eve)track.file(addressOf('skyshow')).catch(()=>{});say();if(!T.w)size();load();if(T.state==='done')draw(performance.now()/1000)},leave(){clearInterval(ticking);crowd.hush();if(T.state!=='done'||shells.length)stop()}};
  return {ready:()=>!!place.pictures&&!!T.w,state:()=>T.state,mine:()=>mine,
   shells:()=>{const now=reduced?100:performance.now()/1000;return shells.filter(s=>s.at<=now&&ends(s)>now).length},
   // How bright a building is, from 0 to 1.
